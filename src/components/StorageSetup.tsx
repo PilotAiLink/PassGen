@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react'
 import type { StorageConfig, ProviderId } from '../services/storageTypes'
-import { applyRemoteLicense, type PremiumTier } from '../services/license'
+import { applyRemoteLicense, getPremiumTier, type PremiumTier } from '../services/license'
 import { ConfigStore } from '../services/configStore'
 import './StorageSetup.css'
 import { useI18n } from '../services/i18n'
-import googleIconSvg from '../assets/google-g.svg?raw'
 import supabaseIconSvg from '../assets/supabase.svg?raw'
 import oneDriveIconSvg from '../assets/onedrive.svg?raw'
+import Icon from './Icon'
 
-const googleIconUrl = `data:image/svg+xml;utf8,${encodeURIComponent(googleIconSvg)}`
 const supabaseIconUrl = `data:image/svg+xml;utf8,${encodeURIComponent(supabaseIconSvg)}`
 const oneDriveIconUrl = `data:image/svg+xml;utf8,${encodeURIComponent(oneDriveIconSvg)}`
 
@@ -39,7 +38,7 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
   const [authBusy, setAuthBusy] = useState(false)
   const [authError, setAuthError] = useState<string | null>(null)
   const [licenseError, setLicenseError] = useState<string | null>(null)
-  const [planTier, setPlanTier] = useState<PremiumTier>('free')
+  const [planTier, setPlanTier] = useState<PremiumTier>(getPremiumTier())
   const [licenseStatus, setLicenseStatus] = useState<{ email?: string; plan?: string; isPremium?: boolean } | null>(null)
   const [appAccount, setAppAccount] = useState<{
     email?: string
@@ -79,7 +78,7 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
   useEffect(() => {
     if (!open) return
     const loadStatus = async () => {
-      const api = (window as any).electronAPI
+      const api = (window as any).nativeBridgeAPI
       if (!api?.storageProviderStatus) return
       try {
         const status = await api.storageProviderStatus()
@@ -108,7 +107,7 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
 
   useEffect(() => {
     if (!open) return
-    const api = (window as any).electronAPI
+    const api = (window as any).nativeBridgeAPI
     if (!api?.licenseGetMe) return
 
     const refreshLicense = async () => {
@@ -120,14 +119,14 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
         setAppAccount((prev: any) => ({ ...(prev || {}), ...me }))
         setLicenseStatus(me)
         syncPremiumFromMe(me)
-        setPlanTier(normalizePlan(me?.plan, me?.isPremium))
+        setPlanTier(getPremiumTier())
         setLicenseError(null)
       } catch (error) {
         console.log('[LICENSE DEBUG] error', error)
         const { message, isAuthError } = formatLicenseError(error)
-        setLicenseError(message)
+        setLicenseError(isAuthError ? message : null)
         setLicenseStatus(null)
-        setPlanTier('free')
+        setPlanTier(getPremiumTier())
         if (isAuthError) {
           setAppAccount(null)
         }
@@ -140,14 +139,14 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
   }, [open])
 
   useEffect(() => {
-    const api = (window as any).electronAPI
+    const api = (window as any).nativeBridgeAPI
     if (!api?.onAuthUpdated) return
     const unsubscribe = api.onAuthUpdated((session: any) => {
       setAppAccount(session)
       setAuthError(null)
       if (!session?.email) {
         syncPremiumFromMe(null)
-        setPlanTier('free')
+        setPlanTier(getPremiumTier())
         setLicenseStatus(null)
         return
       }
@@ -159,15 +158,15 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
           setAppAccount((prev: any) => ({ ...(prev || {}), ...me }))
           setLicenseStatus(me)
           syncPremiumFromMe(me)
-          setPlanTier(normalizePlan(me?.plan, me?.isPremium))
+          setPlanTier(getPremiumTier())
           setLicenseError(null)
         })
         .catch((error: Error) => {
           console.log('[LICENSE DEBUG] error', error)
           const { message, isAuthError } = formatLicenseError(error)
-          setLicenseError(message)
+          setLicenseError(isAuthError ? message : null)
           setLicenseStatus(null)
-          setPlanTier('free')
+          setPlanTier(getPremiumTier())
           if (isAuthError) {
             setAppAccount(null)
           }
@@ -177,6 +176,12 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
     return () => {
       if (typeof unsubscribe === 'function') unsubscribe()
     }
+  }, [])
+
+  useEffect(() => {
+    const refreshTier = () => setPlanTier(getPremiumTier())
+    window.addEventListener('premium-changed', refreshTier)
+    return () => window.removeEventListener('premium-changed', refreshTier)
   }, [])
 
   useEffect(() => {
@@ -215,13 +220,6 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
 
   const syncPremiumFromMe = (me: any) => {
     applyRemoteLicense(me)
-  }
-
-  const normalizePlan = (plan?: string, isPremium?: boolean): PremiumTier => {
-    const raw = String(plan || '').toLowerCase()
-    if (raw === 'pro' || raw === 'cloud' || raw === 'byos') return raw
-    if (raw === 'power') return 'byos'
-    return isPremium ? 'cloud' : 'free'
   }
 
   const handleProviderSelect = (next: ProviderId) => {
@@ -269,7 +267,7 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
   }
 
   const handleSelectFolder = async () => {
-    const api = (window as any).electronAPI
+    const api = (window as any).nativeBridgeAPI
     if (!api?.storageSelectVaultFolder) {
       alert(t('Vault backend is not available'))
       return
@@ -281,42 +279,16 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
   }
 
   const handleGoogleConnect = async () => {
-    const api = (window as any).electronAPI
+    const api = (window as any).nativeBridgeAPI
     const connect = api?.oauthGoogleDrive || api?.storageGoogleDriveConnect
     if (!connect) {
       setGoogleError(t('Vault backend is not available'))
       return
     }
-    if (!api?.licenseGetMe) {
-      setLicenseError(t('Vault backend is not available'))
-      return
-    }
-    try {
-      const me = await api.licenseGetMe()
-      setAppAccount((prev: any) => ({ ...(prev || {}), ...me }))
-      setLicenseStatus(me)
-      syncPremiumFromMe(me)
-      const nextTier = normalizePlan(me?.plan, me?.isPremium)
-      setPlanTier(nextTier)
-      setLicenseError(null)
-      if (!me?.email) {
-        setGoogleError(t('App account required to continue.'))
-        return
-      }
-      const canUseGoogle = nextTier === 'cloud' || nextTier === 'byos'
-      if (!canUseGoogle) {
-        setGoogleError(t('Upgrade to Cloud or BYOS to enable Google Drive.'))
-        window.dispatchEvent(new Event('open-upgrade'))
-        return
-      }
-    } catch (error) {
-      const { message, isAuthError } = formatLicenseError(error)
-      setLicenseError(message)
-      setLicenseStatus(null)
-      setPlanTier('free')
-      if (isAuthError) {
-        setAppAccount(null)
-      }
+    // Cloud sign-in is a Premium feature; the app account is not required.
+    if (getPremiumTier() === 'free') {
+      setGoogleError(t('Upgrade to Premium to enable Google Drive.'))
+      window.dispatchEvent(new Event('open-upgrade'))
       return
     }
     try {
@@ -334,7 +306,7 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
   }
 
   const handleGoogleDisconnect = async () => {
-    const api = (window as any).electronAPI
+    const api = (window as any).nativeBridgeAPI
     if (!api?.storageGoogleDriveDisconnect) {
       setGoogleError(t('Vault backend is not available'))
       return
@@ -354,45 +326,18 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
   }
 
   const handleOneDriveConnect = async () => {
-    const api = (window as any).electronAPI
+    const api = (window as any).nativeBridgeAPI
     const connect = api?.storageOneDriveConnect
     if (!connect) {
       setOneDriveError(t('Vault backend is not available'))
       return
     }
-    if (!api?.licenseGetMe) {
-      setLicenseError(t('Vault backend is not available'))
+    // Cloud sign-in is a Premium feature; the app account is not required.
+    if (getPremiumTier() === 'free') {
+      setOneDriveError(t('Upgrade to Premium to enable OneDrive.'))
+      window.dispatchEvent(new Event('open-upgrade'))
       return
     }
-    try {
-      const me = await api.licenseGetMe()
-      setAppAccount((prev: any) => ({ ...(prev || {}), ...me }))
-      setLicenseStatus(me)
-      syncPremiumFromMe(me)
-      const nextTier = normalizePlan(me?.plan, me?.isPremium)
-      setPlanTier(nextTier)
-      setLicenseError(null)
-      if (!me?.email) {
-        setOneDriveError(t('App account required to continue.'))
-        return
-      }
-      const canUseOneDrive = nextTier === 'cloud' || nextTier === 'byos'
-      if (!canUseOneDrive) {
-        setOneDriveError(t('Upgrade to Cloud or BYOS to enable OneDrive.'))
-        window.dispatchEvent(new Event('open-upgrade'))
-        return
-      }
-    } catch (error) {
-      const { message, isAuthError } = formatLicenseError(error)
-      setLicenseError(message)
-      setLicenseStatus(null)
-      setPlanTier('free')
-      if (isAuthError) {
-        setAppAccount(null)
-      }
-      return
-    }
-
     try {
       setOneDriveBusy(true)
       setOneDriveError(null)
@@ -407,7 +352,7 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
   }
 
   const handleOneDriveDisconnect = async () => {
-    const api = (window as any).electronAPI
+    const api = (window as any).nativeBridgeAPI
     if (!api?.storageOneDriveDisconnect) {
       setOneDriveError(t('Vault backend is not available'))
       return
@@ -427,7 +372,7 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
   }
 
   const handleAuthLogin = async () => {
-    const api = (window as any).electronAPI
+    const api = (window as any).nativeBridgeAPI
     if (!api?.authLogin) {
       setAuthError(t('Vault backend is not available'))
       return
@@ -447,7 +392,7 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
   }
 
   const handleAuthLogout = async () => {
-    const api = (window as any).electronAPI
+    const api = (window as any).nativeBridgeAPI
     if (!api?.authLogout) {
       setAuthError(t('Vault backend is not available'))
       return
@@ -458,7 +403,7 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
       await api.authLogout()
       setAppAccount(null)
       syncPremiumFromMe(null)
-      setPlanTier('free')
+      setPlanTier(getPremiumTier())
       setLicenseError(null)
     } catch (error) {
       const message = t('Connection failed: {{message}}', { message: (error as Error).message })
@@ -469,7 +414,7 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
   }
 
   const handleTestS3 = async () => {
-    const api = (window as any).electronAPI
+    const api = (window as any).nativeBridgeAPI
     if (!api?.storageTestS3) {
       setS3TestResult(t('Vault backend is not available'))
       return
@@ -490,7 +435,7 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
   }
 
   const handleTestSupabase = async () => {
-    const api = (window as any).electronAPI
+    const api = (window as any).nativeBridgeAPI
     if (!api?.storageSupabaseTest) {
       setSupabaseTestResult(t('Vault backend is not available'))
       return
@@ -521,28 +466,20 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
       alert(t('Connect your OneDrive account to continue.'))
       return
     }
-    if (provider === 'google-drive' && !appAccount?.email) {
-      alert(t('App account required to continue.'))
-      return
-    }
-    if (provider === 'onedrive' && !appAccount?.email) {
-      alert(t('App account required to continue.'))
-      return
-    }
     if (provider === 'google-drive' && !allowGoogle) {
-      alert(t('Upgrade to Cloud or BYOS to enable Google Drive.'))
+      alert(t('Upgrade to Premium to enable Google Drive.'))
       return
     }
     if (provider === 'onedrive' && !allowOneDrive) {
-      alert(t('Upgrade to Cloud or BYOS to enable OneDrive.'))
+      alert(t('Upgrade to Premium to enable OneDrive.'))
       return
     }
     if (provider === 's3-compatible' && !allowS3) {
-      alert(t('Upgrade to BYOS to enable S3-compatible storage.'))
+      alert(t('Upgrade to Premium to enable S3-compatible storage.'))
       return
     }
     if (provider === 'supabase' && !allowSupabase) {
-      alert(t('Upgrade to BYOS to enable Supabase Storage.'))
+      alert(t('Upgrade to Premium to enable Supabase Storage.'))
       return
     }
 
@@ -601,7 +538,7 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal clean modal-scroll" onClick={(e) => e.stopPropagation()}>
         <div className="storage-setup">
-          <h2>🔒 {t('Configure Storage')}</h2>
+          <h2><Icon name="lock" size={22} /> {t('Configure Storage')}</h2>
           <p className="subtitle">
             {step === 'select' ? t('Choose where to store your encrypted vault') : t('Set up your storage provider')}
           </p>
@@ -609,7 +546,7 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
           {showInfo && step === 'select' && (
             <div className="info-banner">
               <div className="info-content">
-                <strong>📌 {t('New to PassGen?')}</strong>
+                <strong><Icon name="info" size={16} /> {t('New to PassGen?')}</strong>
                 <p>
                   {t('Start with Local Storage and enable cloud sync later. You can change providers anytime.')}
                 </p>
@@ -624,51 +561,51 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
                 <div className="premium-options">
                   <div className="premium-option">
                     <div className="premium-title">{t('Already Premium?')}</div>
-                    <div className="premium-sub">{t('Sign in with Google to unlock cloud storage.')}</div>
-                    <div className="premium-action-row">
-                      {appAccount?.email ? (
-                        <>
-                          <button type="button" className="secondary-btn" onClick={handleAuthLogout} disabled={authBusy}>
-                            {t('Sign out')}
-                          </button>
-                        </>
-                      ) : (
-                        <button type="button" className="secondary-btn premium-google-btn" onClick={handleAuthLogin} disabled={authBusy}>
-                          <img
-                            src={googleIconUrl}
-                            alt="Google"
-                          />
-                          {authBusy ? t('Connecting...') : t('Continue with Google')}
-                        </button>
-                      )}
-                    </div>
-                    {appAccount?.email && (
+                    {planTier !== 'free' ? (
                       <div className="status-row">
-                        <span className={`status-pill ${appAccount?.isPremium ? 'premium' : 'free'}`}>
-                          {appAccount?.isPremium ? t('Premium active') : t('Free plan')}
-                        </span>
-                        <span className="status-text">
-                          {t('Signed in as {{email}}', { email: appAccount.email })}
-                        </span>
+                        <span className="status-pill premium">{t('Premium active')}</span>
                       </div>
+                    ) : (
+                      <>
+                        <div className="premium-sub">{t('Enter your license key to unlock cloud storage.')}</div>
+                        <div className="premium-action-row">
+                          <button type="button" className="secondary-btn" onClick={() => window.dispatchEvent(new Event('open-upgrade'))}>
+                            {t('Enter License Key')}
+                          </button>
+                        </div>
+                      </>
+                    )}
+                    {/* Only for purchases made before Polar, which are tied to an app account. */}
+                    {appAccount?.email ? (
+                      <div className="status-row">
+                        <span className="status-text">{t('Signed in as {{email}}', { email: appAccount.email })}</span>
+                        <button type="button" className="link-btn" onClick={handleAuthLogout} disabled={authBusy}>
+                          {t('Sign out')}
+                        </button>
+                      </div>
+                    ) : planTier === 'free' && (
+                      <button type="button" className="link-btn" onClick={handleAuthLogin} disabled={authBusy}>
+                        {authBusy ? t('Connecting...') : t('Restore an older purchase')}
+                      </button>
                     )}
                   </div>
+                  {planTier === 'free' && (
                   <div className="premium-option">
                     <div className="premium-title">{t('Become Premium')}</div>
-                    <div className="premium-sub">{t('Request activation after payment to unlock Premium.')}</div>
+                    <div className="premium-sub">{t('Pay on the checkout page, then enter your license key.')}</div>
                     <div className="premium-action-row">
                       <button
                         type="button"
                         className="secondary-btn"
                         onClick={() => {
-                          onClose()
-                          window.dispatchEvent(new Event('open-upgrade'))
+                          window.dispatchEvent(new Event('open-checkout'))
                         }}
                       >
                         {t('Become Premium')}
                       </button>
                     </div>
                   </div>
+                  )}
                 </div>
                 {authError && <p className="help-text error-text">{authError}</p>}
                 {licenseError && <p className="help-text error-text">{licenseError}</p>}
@@ -690,7 +627,7 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
                   checked={provider === 'local'}
                   onChange={() => handleProviderSelect('local')}
                 />
-                <span className="provider-icon">💾</span>
+                <span className="provider-icon"><Icon name="drive" size={24} /></span>
                 <div className="provider-info">
                   <div className="provider-title">
                     <strong>{t('Local Storage')}</strong>
@@ -709,7 +646,7 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
                   onChange={() => handleProviderSelect('google-drive')}
                   disabled={!allowGoogle}
                 />
-                <img src="https://www.gstatic.com/images/branding/product/1x/drive_2020q4_48dp.png" alt="Google Drive" className="provider-icon" />
+                <img src="/google-drive.png" alt="Google Drive" className="provider-icon" />
                 <div className="provider-info">
                   <div className="provider-title">
                     <strong>Google Drive</strong>
@@ -728,7 +665,7 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
                   onChange={() => handleProviderSelect('s3-compatible')}
                   disabled={!allowS3}
                 />
-                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Amazon-S3-Logo.svg/428px-Amazon-S3-Logo.svg.png" alt="S3 Compatible" className="provider-icon" />
+                <img src="/aws-s3.svg" alt="S3 Compatible" className="provider-icon" />
                 <div className="provider-info">
                   <div className="provider-title">
                     <strong>{t('S3-Compatible Storage')}</strong>
@@ -759,7 +696,7 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
 
               <label className="provider-option disabled">
                 <input type="radio" name="provider" value="dropbox" disabled />
-                <span className="provider-icon">📦</span>
+                <span className="provider-icon"><Icon name="box" size={24} /></span>
                 <div className="provider-info">
                   <div className="provider-title">
                     <strong>{t('Dropbox')}</strong>
@@ -838,47 +775,6 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
                   <h3>Google Drive</h3>
                   <div className="step-card">
                     <div className="step-header">
-                      <span className="step-pill">{t('Step 1')}</span>
-                      <div>
-                        <div className="step-title">{t('Continue with Google')}</div>
-                        <div className="step-sub">{t('Sign in to verify your plan and unlock cloud storage.')}</div>
-                      </div>
-                    </div>
-                    <div className="inline-row">
-                      <input
-                        type="text"
-                        value={appAccount?.email ? t('Signed in as {{email}}', { email: appAccount.email }) : t('Not signed in')}
-                        readOnly
-                        aria-readonly="true"
-                        className="ltr-input readonly-input"
-                      />
-                      {appAccount?.email ? (
-                        <button type="button" className="secondary-btn" onClick={handleAuthLogout} disabled={authBusy}>
-                          {t('Sign out')}
-                        </button>
-                      ) : (
-                        <button type="button" className="secondary-btn" onClick={handleAuthLogin} disabled={authBusy}>
-                          {authBusy ? t('Connecting...') : t('Continue with Google')}
-                        </button>
-                      )}
-                    </div>
-                    {appAccount?.email && (
-                      <div className="status-row">
-                        <span className={`status-pill ${appAccount?.isPremium ? 'premium' : 'free'}`}>
-                          {appAccount?.isPremium ? t('Premium active') : t('Free plan')}
-                        </span>
-                        <span className="status-text">
-                          {t('Plan: {{plan}}', { plan: appAccount?.plan || 'free' })}
-                        </span>
-                      </div>
-                    )}
-                    {authError && <p className="help-text error-text">{authError}</p>}
-                    {licenseError && <p className="help-text error-text">{licenseError}</p>}
-                  </div>
-
-                  <div className="step-card">
-                    <div className="step-header">
-                      <span className="step-pill">{t('Step 2')}</span>
                       <div>
                         <div className="step-title">{t('Connect Google Drive')}</div>
                         <div className="step-sub">{t('Link Drive to store encrypted vault snapshots.')}</div>
@@ -904,7 +800,7 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
                             type="button"
                             className="secondary-btn"
                             onClick={handleGoogleConnect}
-                            disabled={googleBusy || !appAccount?.email || !allowGoogle}
+                            disabled={googleBusy || !allowGoogle}
                           >
                             {googleBusy ? t('Connecting...') : t('Connect')}
                           </button>
@@ -918,18 +814,16 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
                       <p className="help-text subtle">{t('Drive not connected')}</p>
                     )}
                     <p className="help-text">{t('Google Drive stores only encrypted vault snapshots. No plaintext ever leaves this device.')}</p>
-                    {!appAccount?.email && <p className="help-text">{t('App account required to continue.')}</p>}
-                    {appAccount?.email && !allowGoogle && (
+                    {!allowGoogle && (
                       <div className="upgrade-inline">
                         <p className="help-text error-text">
-                          {t('Upgrade to Cloud or BYOS to enable Google Drive.')}
+                          {t('Upgrade to Premium to enable Google Drive.')}
                         </p>
-                        <button type="button" className="link-btn" onClick={() => window.dispatchEvent(new Event('open-upgrade'))}>
+                        <button type="button" className="link-btn" onClick={() => window.dispatchEvent(new Event('open-checkout'))}>
                           {t('Upgrade')}
                         </button>
                       </div>
                     )}
-                    {licenseError && <p className="help-text error-text">{licenseError}</p>}
                     {googleError && <p className="help-text error-text">{googleError}</p>}
                   </div>
                 </>
@@ -940,47 +834,6 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
                   <h3>OneDrive</h3>
                   <div className="step-card">
                     <div className="step-header">
-                      <span className="step-pill">{t('Step 1')}</span>
-                      <div>
-                        <div className="step-title">{t('Continue with Google')}</div>
-                        <div className="step-sub">{t('Sign in to verify your plan and unlock cloud storage.')}</div>
-                      </div>
-                    </div>
-                    <div className="inline-row">
-                      <input
-                        type="text"
-                        value={appAccount?.email ? t('Signed in as {{email}}', { email: appAccount.email }) : t('Not signed in')}
-                        readOnly
-                        aria-readonly="true"
-                        className="ltr-input readonly-input"
-                      />
-                      {appAccount?.email ? (
-                        <button type="button" className="secondary-btn" onClick={handleAuthLogout} disabled={authBusy}>
-                          {t('Sign out')}
-                        </button>
-                      ) : (
-                        <button type="button" className="secondary-btn" onClick={handleAuthLogin} disabled={authBusy}>
-                          {authBusy ? t('Connecting...') : t('Continue with Google')}
-                        </button>
-                      )}
-                    </div>
-                    {appAccount?.email && (
-                      <div className="status-row">
-                        <span className={`status-pill ${appAccount?.isPremium ? 'premium' : 'free'}`}>
-                          {appAccount?.isPremium ? t('Premium active') : t('Free plan')}
-                        </span>
-                        <span className="status-text">
-                          {t('Plan: {{plan}}', { plan: appAccount?.plan || 'free' })}
-                        </span>
-                      </div>
-                    )}
-                    {authError && <p className="help-text error-text">{authError}</p>}
-                    {licenseError && <p className="help-text error-text">{licenseError}</p>}
-                  </div>
-
-                  <div className="step-card">
-                    <div className="step-header">
-                      <span className="step-pill">{t('Step 2')}</span>
                       <div>
                         <div className="step-title">{t('Connect OneDrive')}</div>
                         <div className="step-sub">{t('Link OneDrive to store encrypted vault snapshots.')}</div>
@@ -1006,7 +859,7 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
                             type="button"
                             className="secondary-btn"
                             onClick={handleOneDriveConnect}
-                            disabled={oneDriveBusy || !appAccount?.email || !allowOneDrive}
+                            disabled={oneDriveBusy || !allowOneDrive}
                           >
                             {oneDriveBusy ? t('Connecting...') : t('Connect')}
                           </button>
@@ -1021,18 +874,16 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
                     )}
                     <p className="help-text subtle">{t('OneDrive requires your own Azure App registration (Client ID).')}</p>
                     <p className="help-text">{t('OneDrive stores only encrypted vault snapshots. No plaintext ever leaves this device.')}</p>
-                    {!appAccount?.email && <p className="help-text">{t('App account required to continue.')}</p>}
-                    {appAccount?.email && !allowOneDrive && (
+                    {!allowOneDrive && (
                       <div className="upgrade-inline">
                         <p className="help-text error-text">
-                          {t('Upgrade to Cloud or BYOS to enable OneDrive.')}
+                          {t('Upgrade to Premium to enable OneDrive.')}
                         </p>
-                        <button type="button" className="link-btn" onClick={() => window.dispatchEvent(new Event('open-upgrade'))}>
+                        <button type="button" className="link-btn" onClick={() => window.dispatchEvent(new Event('open-checkout'))}>
                           {t('Upgrade')}
                         </button>
                       </div>
                     )}
-                    {licenseError && <p className="help-text error-text">{licenseError}</p>}
                     {oneDriveError && <p className="help-text error-text">{oneDriveError}</p>}
                   </div>
                 </>
@@ -1189,8 +1040,8 @@ function StorageSetup({ open, onClose, onConfigured }: StorageSetupProps) {
                   </div>
                   {!allowSupabase && (
                     <div className="upgrade-inline">
-                      <p className="help-text error-text">{t('Upgrade to BYOS to enable Supabase Storage.')}</p>
-                      <button type="button" className="link-btn" onClick={() => window.dispatchEvent(new Event('open-upgrade'))}>
+                      <p className="help-text error-text">{t('Upgrade to Premium to enable Supabase Storage.')}</p>
+                      <button type="button" className="link-btn" onClick={() => window.dispatchEvent(new Event('open-checkout'))}>
                         {t('Upgrade')}
                       </button>
                     </div>

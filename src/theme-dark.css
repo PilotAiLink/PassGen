@@ -1,0 +1,519 @@
+/* Dark theme: navy surfaces. Switched by data-theme on <html>, see services/theme.ts. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #0c1b3d;
+  --raised: #12264f;
+  --hover: #1a3366;
+  --line: #27427c;
+  --text: #eaf1ff;
+  --muted: #a9bcdf;
+  --accent: #2f7bf6;
+  --accent-text: #8ab8ff;
+  --danger: #ff9b9b;
+}
+
+html[data-theme="dark"] body {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' fill='%23fff'%3E%3Ccircle cx='169' cy='81' r='1.1' opacity='0.8'/%3E%3Ccircle cx='28' cy='41' r='0.5' opacity='0.5'/%3E%3Ccircle cx='302' cy='33' r='0.6' opacity='0.35'/%3E%3Ccircle cx='48' cy='226' r='1.1' opacity='0.35'/%3E%3Ccircle cx='127' cy='50' r='1.1' opacity='0.35'/%3E%3Ccircle cx='293' cy='67' r='0.6' opacity='0.8'/%3E%3Ccircle cx='325' cy='302' r='0.5' opacity='0.8'/%3E%3Ccircle cx='303' cy='207' r='0.5' opacity='0.35'/%3E%3Ccircle cx='27' cy='289' r='0.6' opacity='0.5'/%3E%3Ccircle cx='218' cy='77' r='0.5' opacity='0.8'/%3E%3Ccircle cx='161' cy='290' r='0.6' opacity='0.35'/%3E%3Ccircle cx='301' cy='296' r='0.6' opacity='0.5'/%3E%3Ccircle cx='53' cy='284' r='0.5' opacity='0.8'/%3E%3Ccircle cx='34' cy='320' r='0.6' opacity='0.5'/%3E%3Ccircle cx='352' cy='276' r='1.1' opacity='0.5'/%3E%3Ccircle cx='242' cy='303' r='1.1' opacity='0.5'/%3E%3Ccircle cx='157' cy='131' r='0.6' opacity='0.8'/%3E%3Ccircle cx='403' cy='128' r='0.5' opacity='0.8'/%3E%3Ccircle cx='157' cy='272' r='1.1' opacity='0.5'/%3E%3Ccircle cx='377' cy='233' r='0.8' opacity='0.8'/%3E%3Ccircle cx='41' cy='64' r='1.1' opacity='0.35'/%3E%3Ccircle cx='391' cy='179' r='0.6' opacity='0.5'/%3E%3Ccircle cx='219' cy='24' r='0.5' opacity='0.8'/%3E%3Ccircle cx='297' cy='408' r='0.8' opacity='0.5'/%3E%3Ccircle cx='359' cy='183' r='1.1' opacity='0.8'/%3E%3Ccircle cx='412' cy='237' r='0.5' opacity='0.35'/%3E%3Ccircle cx='142' cy='246' r='0.5' opacity='0.35'/%3E%3Ccircle cx='378' cy='363' r='0.8' opacity='0.8'/%3E%3Ccircle cx='299' cy='352' r='1.1' opacity='0.5'/%3E%3Ccircle cx='370' cy='201' r='0.8' opacity='0.35'/%3E%3Ccircle cx='240' cy='185' r='0.6' opacity='0.8'/%3E%3Ccircle cx='63' cy='256' r='0.5' opacity='0.35'/%3E%3Ccircle cx='397' cy='151' r='0.6' opacity='0.8'/%3E%3Ccircle cx='130' cy='207' r='1.1' opacity='0.5'/%3E%3Ccircle cx='45' cy='89' r='1.1' opacity='0.5'/%3E%3Ccircle cx='285' cy='146' r='0.6' opacity='0.5'/%3E%3Ccircle cx='285' cy='146' r='1.1' opacity='0.5'/%3E%3Ccircle cx='353' cy='198' r='0.6' opacity='0.35'/%3E%3Ccircle cx='46' cy='94' r='0.6' opacity='0.35'/%3E%3Ccircle cx='341' cy='123' r='0.5' opacity='0.5'/%3E%3Ccircle cx='305' cy='97' r='0.8' opacity='0.5'/%3E%3Ccircle cx='6' cy='78' r='1.1' opacity='0.8'/%3E%3Ccircle cx='193' cy='316' r='0.8' opacity='0.35'/%3E%3Ccircle cx='357' cy='267' r='0.5' opacity='0.5'/%3E%3Ccircle cx='403' cy='352' r='1.1' opacity='0.5'/%3E%3Ccircle cx='208' cy='205' r='0.5' opacity='0.5'/%3E%3Cpath d='M67 120h6M70 117v6' stroke='%23cfe2ff' stroke-width='.6' opacity='.7'/%3E%3Cpath d='M297 60h6M300 57v6' stroke='%23cfe2ff' stroke-width='.6' opacity='.7'/%3E%3Cpath d='M217 290h6M220 287v6' stroke='%23cfe2ff' stroke-width='.6' opacity='.7'/%3E%3Cpath d='M377 350h6M380 347v6' stroke='%23cfe2ff' stroke-width='.6' opacity='.7'/%3E%3C/svg%3E"),
+    radial-gradient(45% 45% at 88% 12%, rgba(139, 63, 217, 0.4), transparent 75%),
+    radial-gradient(90% 55% at 60% 45%, rgba(24, 70, 170, 0.5), transparent 70%),
+    linear-gradient(180deg, #050b1f 0%, #081a42 60%, #0b2a6b 100%);
+}
+
+html[data-theme="dark"] .custom-title-bar {
+  background: linear-gradient(135deg, #071330 0%, #0f2a63 100%);
+}
+
+html[data-theme="dark"] .container,
+html[data-theme="dark"] .modal,
+html[data-theme="dark"] .settings-modal,
+html[data-theme="dark"] .onboarding-container {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .password-entry,
+html[data-theme="dark"] .add-form,
+html[data-theme="dark"] .vault-footer,
+html[data-theme="dark"] .step-card,
+html[data-theme="dark"] .premium-option,
+html[data-theme="dark"] .premium-entry,
+html[data-theme="dark"] .config-fields,
+html[data-theme="dark"] .provider-option,
+html[data-theme="dark"] .info-banner,
+html[data-theme="dark"] .upgrade-inline-banner,
+html[data-theme="dark"] .mode-switcher,
+html[data-theme="dark"] .developer-card,
+html[data-theme="dark"] .settings-premium-option,
+html[data-theme="dark"] .settings-passkey-card,
+html[data-theme="dark"] .feature-item,
+html[data-theme="dark"] .info-card,
+html[data-theme="dark"] .tip-item,
+html[data-theme="dark"] .cloud-import-option,
+html[data-theme="dark"] .field-row,
+html[data-theme="dark"] .password-hint,
+html[data-theme="dark"] .auth-toggle-option,
+html[data-theme="dark"] .upgrade-hero {
+  background: var(--raised);
+  color: var(--text);
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .menu-dropdown,
+html[data-theme="dark"] .dropdown-menu {
+  background: var(--raised);
+  border-color: var(--line);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme="dark"] .menu-dropdown-item,
+html[data-theme="dark"] .dropdown-menu button {
+  color: var(--text);
+}
+
+html[data-theme="dark"] .menu-divider,
+html[data-theme="dark"] .progress-step,
+html[data-theme="dark"] .progress-line,
+html[data-theme="dark"] .slider {
+  background: var(--line);
+}
+
+html[data-theme="dark"] .progress-step.active,
+html[data-theme="dark"] .progress-step.completed,
+html[data-theme="dark"] .progress-line.active {
+  background: var(--accent);
+}
+
+html[data-theme="dark"] .dropdown-menu button:hover:not(:disabled),
+html[data-theme="dark"] .field-row:hover,
+html[data-theme="dark"] .provider-option:hover,
+html[data-theme="dark"] .feature-item:hover,
+html[data-theme="dark"] .btn-icon:hover,
+html[data-theme="dark"] .premium-close:hover,
+html[data-theme="dark"] .cloud-import-option:hover {
+  background: var(--hover);
+}
+
+html[data-theme="dark"] .password-entry.expanded .entry-header,
+html[data-theme="dark"] .entry-footer,
+html[data-theme="dark"] .onboarding-actions,
+html[data-theme="dark"] .premium-key {
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .modal h2,
+html[data-theme="dark"] .entry-header h3,
+html[data-theme="dark"] .add-form h3,
+html[data-theme="dark"] .config-fields h3,
+html[data-theme="dark"] .form-group label,
+html[data-theme="dark"] .field-text,
+html[data-theme="dark"] .footer-value,
+html[data-theme="dark"] .option-group label,
+html[data-theme="dark"] .checkbox-label,
+html[data-theme="dark"] .checkbox-row,
+html[data-theme="dark"] .premium-title,
+html[data-theme="dark"] .step-title,
+html[data-theme="dark"] .settings-section label,
+html[data-theme="dark"] .settings-premium-title,
+html[data-theme="dark"] .settings-toggle,
+html[data-theme="dark"] .onboarding-step h1,
+html[data-theme="dark"] .feature-item strong,
+html[data-theme="dark"] .tip-item strong,
+html[data-theme="dark"] .cloud-import-name,
+html[data-theme="dark"] .premium-price strong,
+html[data-theme="dark"] .premium-key label,
+html[data-theme="dark"] .auth-hero h2,
+html[data-theme="dark"] .provider-info strong,
+html[data-theme="dark"] .info-content strong {
+  color: var(--text);
+}
+
+html[data-theme="dark"] .subtitle,
+html[data-theme="dark"] .auth-subtitle,
+html[data-theme="dark"] .storage-setup .subtitle,
+html[data-theme="dark"] .modal-sub,
+html[data-theme="dark"] .premium-modal,
+html[data-theme="dark"] .notes-text,
+html[data-theme="dark"] .footer-label,
+html[data-theme="dark"] .provider-info span,
+html[data-theme="dark"] .info-content p,
+html[data-theme="dark"] .info-card p,
+html[data-theme="dark"] .feature-item p,
+html[data-theme="dark"] .tip-item li,
+html[data-theme="dark"] .step-description,
+html[data-theme="dark"] .step-sub,
+html[data-theme="dark"] .premium-sub,
+html[data-theme="dark"] .status-text,
+html[data-theme="dark"] .help-text,
+html[data-theme="dark"] .test-result,
+html[data-theme="dark"] .settings-premium-sub,
+html[data-theme="dark"] .settings-location-sub,
+html[data-theme="dark"] .developer-label,
+html[data-theme="dark"] .developer-limit,
+html[data-theme="dark"] .developer-note,
+html[data-theme="dark"] .premium-price,
+html[data-theme="dark"] .auth-passkey-note,
+html[data-theme="dark"] .upgrade-modal .modal-sub {
+  color: var(--muted);
+}
+
+html[data-theme="dark"] .link-btn,
+html[data-theme="dark"] .premium-link,
+html[data-theme="dark"] .btn-expand,
+html[data-theme="dark"] .btn-expand:hover,
+html[data-theme="dark"] .settings-passkey-status,
+html[data-theme="dark"] .dev-hint {
+  color: var(--accent-text);
+}
+
+html[data-theme="dark"] .help-text.error-text,
+html[data-theme="dark"] .settings-location-error,
+html[data-theme="dark"] .developer-error,
+html[data-theme="dark"] .developer-warning,
+html[data-theme="dark"] .version-label,
+html[data-theme="dark"] .btn-icon-danger {
+  color: var(--danger) !important;
+}
+
+html[data-theme="dark"] input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .settings-section select,
+html[data-theme="dark"] .developer-field select,
+html[data-theme="dark"] .form-group select,
+html[data-theme="dark"] .footer-value,
+html[data-theme="dark"] .toggle-pill {
+  background: #081530;
+  color: var(--text);
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #7f95c2;
+}
+
+html[data-theme="dark"] .toggle-password-btn {
+  color: var(--muted);
+}
+
+html[data-theme="dark"] .footer-lang-select option {
+  background: var(--raised);
+  color: var(--text);
+}
+
+html[data-theme="dark"] .btn-secondary,
+html[data-theme="dark"] .secondary-btn,
+html[data-theme="dark"] .btn-icon,
+html[data-theme="dark"] .premium-key-row button,
+html[data-theme="dark"] .settings-modal .btn-secondary,
+html[data-theme="dark"] .upgrade-modal .btn-secondary,
+html[data-theme="dark"] .ghost-btn,
+html[data-theme="dark"] .google-btn,
+html[data-theme="dark"] .btn-copy,
+html[data-theme="dark"] .btn-copy-small {
+  background: transparent;
+  color: var(--accent-text);
+  border-color: #35579e;
+}
+
+html[data-theme="dark"] .btn-secondary:hover,
+html[data-theme="dark"] .secondary-btn:hover,
+html[data-theme="dark"] .settings-modal .btn-secondary:hover,
+html[data-theme="dark"] .btn-copy:hover,
+html[data-theme="dark"] .btn-copy-small:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+html[data-theme="dark"] .btn-primary,
+html[data-theme="dark"] .primary-btn,
+html[data-theme="dark"] .generate-btn,
+html[data-theme="dark"] .copy-btn,
+html[data-theme="dark"] .auth-btn,
+html[data-theme="dark"] .premium-buy,
+html[data-theme="dark"] .upgrade-inline-btn,
+html[data-theme="dark"] .upgrade-modal .btn-primary {
+  background: linear-gradient(135deg, #1558d6 0%, #2f7bf6 100%);
+  color: #fff;
+}
+
+html[data-theme="dark"] .copy-btn:disabled {
+  background: var(--line);
+  color: var(--muted);
+}
+
+html[data-theme="dark"] .settings-danger-btn,
+html[data-theme="dark"] .btn-icon-danger:hover:not(:disabled),
+html[data-theme="dark"] .recovery-password-section,
+html[data-theme="dark"] .cloud-import-error,
+html[data-theme="dark"] .copy-toast--error {
+  background: #3a1a2c;
+  color: var(--danger);
+  border-color: #7c3048;
+}
+
+html[data-theme="dark"] .settings-danger-btn:hover {
+  background: #55223a;
+}
+
+html[data-theme="dark"] .copy-toast--ok,
+html[data-theme="dark"] .status-pill.premium {
+  background: #0f3d35;
+  color: #8ff0c8;
+  border-color: #1f6b5c;
+}
+
+html[data-theme="dark"] .status-pill.free,
+html[data-theme="dark"] .developer-upgrade,
+html[data-theme="dark"] .provider-badge.provider-badge.advanced {
+  background: #3d2f12;
+  color: #ffd27a;
+  border-color: #6d5520;
+}
+
+html[data-theme="dark"] .provider-badge,
+html[data-theme="dark"] .provider-badge.default,
+html[data-theme="dark"] .provider-badge.recommended,
+html[data-theme="dark"] .provider-badge.soon,
+html[data-theme="dark"] .step-pill,
+html[data-theme="dark"] .eyebrow {
+  background: #18386f;
+  color: #a9ccff;
+}
+
+html[data-theme="dark"] .mode-switcher button {
+  color: var(--muted);
+}
+
+html[data-theme="dark"] .mode-switcher button.active {
+  background: var(--hover);
+  color: var(--text);
+  border-color: #35579e;
+}
+
+html[data-theme="dark"] .mode-switcher button:hover:not(.active) {
+  color: var(--text);
+}
+
+html[data-theme="dark"] .mode-switcher .tab-icon {
+  background: #18386f;
+  color: #a9ccff;
+}
+
+html[data-theme="dark"] .premium-benefits li::before {
+  color: var(--accent-text);
+}
+
+html[data-theme="dark"] .save-btn,
+html[data-theme="dark"] .generate-inline-btn {
+  background: linear-gradient(135deg, #1558d6 0%, #2f7bf6 100%);
+}
+
+html[data-theme="dark"] .mode-switcher,
+html[data-theme="dark"] .mode-switcher button.active,
+html[data-theme="dark"] .mode-switcher .tab-icon {
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .entry-url,
+html[data-theme="dark"] .footer-encryption {
+  color: var(--accent-text);
+}
+
+html[data-theme="dark"] h1,
+html[data-theme="dark"] .vault-header h2,
+html[data-theme="dark"] .auth-title {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--text);
+}
+
+html[data-theme="dark"] input[type="checkbox"],
+html[data-theme="dark"] input[type="radio"],
+html[data-theme="dark"] .slider {
+  accent-color: var(--accent);
+}
+
+/* Planet horizon glowing behind the footer */
+html[data-theme="dark"] .app {
+  isolation: isolate;
+  position: relative;
+}
+
+html[data-theme="dark"] .app::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -25%;
+  right: -25%;
+  top: calc(100% - 92px);
+  height: 600px;
+  border-radius: 50%;
+  border-top: 2px solid #8fd0ff;
+  background: radial-gradient(60% 50% at 50% 0%, #0b2350, #050b1f 80%);
+  box-shadow:
+    0 -4px 18px rgba(80, 170, 255, 0.9),
+    0 -18px 70px rgba(35, 110, 255, 0.65),
+    inset 0 10px 40px rgba(60, 140, 255, 0.35);
+  pointer-events: none;
+}
+
+/* Warm sunrise on one side of the horizon */
+html[data-theme="dark"] .app::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 4%;
+  bottom: 10px;
+  width: 34%;
+  height: 130px;
+  background: radial-gradient(closest-side, rgba(255, 178, 60, 0.38), transparent);
+  pointer-events: none;
+}
+
+/* Lit containers */
+html[data-theme="dark"] .container {
+  background: linear-gradient(180deg, rgba(12, 30, 72, 0.72), rgba(7, 18, 46, 0.8));
+  border: 1px solid rgba(90, 150, 255, 0.32);
+  box-shadow: 0 0 34px rgba(40, 110, 255, 0.28), inset 0 1px 0 rgba(160, 205, 255, 0.22);
+}
+
+html[data-theme="dark"] .custom-title-bar {
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .modal,
+html[data-theme="dark"] .settings-modal {
+  background: radial-gradient(80% 50% at 50% 0%, rgba(40, 105, 235, 0.35), transparent 75%), #0a1a3f;
+  border: 1px solid rgba(90, 150, 255, 0.45);
+  box-shadow: 0 0 50px rgba(40, 110, 255, 0.35), 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme="dark"] .password-entry,
+html[data-theme="dark"] .add-form,
+html[data-theme="dark"] .vault-footer,
+html[data-theme="dark"] .developer-card,
+html[data-theme="dark"] .mode-switcher,
+html[data-theme="dark"] .upgrade-inline-banner,
+html[data-theme="dark"] .settings-premium-option,
+html[data-theme="dark"] .step-card,
+html[data-theme="dark"] .provider-option,
+html[data-theme="dark"] .feature-item {
+  background: linear-gradient(160deg, rgba(30, 72, 160, 0.42), rgba(14, 34, 80, 0.55));
+  border-color: rgba(90, 150, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(160, 205, 255, 0.12);
+}
+
+html[data-theme="dark"] .password-entry:hover,
+html[data-theme="dark"] .password-entry.expanded,
+html[data-theme="dark"] .provider-option:hover {
+  border-color: rgba(110, 175, 255, 0.7);
+  box-shadow: 0 0 18px rgba(50, 130, 255, 0.35), inset 0 1px 0 rgba(160, 205, 255, 0.2);
+}
+
+html[data-theme="dark"] .mode-switcher button.active {
+  background: linear-gradient(135deg, rgba(21, 88, 214, 0.85), rgba(47, 123, 246, 0.85));
+  border-color: #5fa3ff;
+  box-shadow: 0 0 16px rgba(47, 123, 246, 0.55);
+}
+
+html[data-theme="dark"] .mode-switcher button.active .tab-icon {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+html[data-theme="dark"] input:focus,
+html[data-theme="dark"] textarea:focus,
+html[data-theme="dark"] select:focus {
+  border-color: #5fa3ff !important;
+  box-shadow: 0 0 0 3px rgba(47, 123, 246, 0.25);
+}
+
+/* Thin scroll bar */
+html[data-theme="dark"] ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-track,
+html[data-theme="dark"] ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #2f66c9;
+  border-radius: 3px;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: #5fa3ff;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-button {
+  display: none;
+}
+
+html[data-theme="dark"] .submit-btn {
+  background: linear-gradient(135deg, #1558d6 0%, #2f7bf6 100%);
+}
+
+html[data-theme="dark"] .info-card h3 {
+  color: var(--accent-text);
+}
+
+html[data-theme="dark"] .splash-screen {
+  background:
+    radial-gradient(60% 45% at 50% 42%, rgba(40, 110, 255, 0.45), transparent 75%),
+    radial-gradient(120% 40% at 50% 112%, #2f8bff 0%, rgba(30, 95, 230, 0.5) 45%, transparent 75%),
+    linear-gradient(180deg, #050b1f 0%, #081a42 100%);
+}
+
+html[data-theme="dark"] .onboarding-container {
+  border: 1px solid rgba(90, 150, 255, 0.32);
+  box-shadow: 0 0 40px rgba(40, 110, 255, 0.3), inset 0 1px 0 rgba(160, 205, 255, 0.22);
+}
+
+/* Brand purple: main actions, headings and the active tab */
+html[data-theme="dark"] .auth-btn:not(.auth-btn-secondary),
+html[data-theme="dark"] .generate-btn,
+html[data-theme="dark"] .save-btn,
+html[data-theme="dark"] .submit-btn,
+html[data-theme="dark"] .premium-buy,
+html[data-theme="dark"] .upgrade-inline-btn,
+html[data-theme="dark"] .mode-switcher button.active {
+  background: linear-gradient(120deg, #2f6bf2 0%, #8b3fd9 100%);
+}
+
+html[data-theme="dark"] .generate-inline-btn {
+  background: #8b3fd9;
+}
+
+html[data-theme="dark"] .generate-inline-btn:hover {
+  background: #9d55e6;
+}
+
+html[data-theme="dark"] .mode-switcher button.active {
+  border-color: #a97bff;
+  box-shadow: 0 0 16px rgba(139, 63, 217, 0.5);
+}
+
+html[data-theme="dark"] h1:not(.app-title),
+html[data-theme="dark"] .vault-header h2,
+html[data-theme="dark"] .auth-title {
+  color: #c4a6ff;
+}
+
+html[data-theme="dark"] .auth-logo img,
+html[data-theme="dark"] .splash-logo {
+  filter: drop-shadow(0 0 18px rgba(168, 85, 247, 0.6));
+}
+
+html[data-theme="dark"] .premium-benefits li::before,
+html[data-theme="dark"] .mode-switcher .tab-icon,
+html[data-theme="dark"] .feature-icon,
+html[data-theme="dark"] .tip-number {
+  color: #c4a6ff;
+}
+

@@ -3,6 +3,7 @@ import './DeveloperTab.css'
 import { useI18n } from '../services/i18n'
 import { ConfigStore } from '../services/configStore'
 import { applyRemoteLicense, getPlanCapabilities, getPremiumTier } from '../services/license'
+import Icon from './Icon'
 
 export default function DeveloperTab() {
   const { t } = useI18n()
@@ -36,7 +37,7 @@ export default function DeveloperTab() {
 
   useEffect(() => {
     let cancelled = false
-    const api = (window as any).electronAPI
+    const api = (window as any).nativeBridgeAPI
     const syncLicense = async () => {
       try {
         if (!api?.licenseGetMe) return
@@ -62,14 +63,14 @@ export default function DeveloperTab() {
       if (capabilities.dailyGenLimit !== null) {
         const current = store.getDevSecretUsage(dateKey)
         if (current >= capabilities.dailyGenLimit) {
-          setSecretError(t('Daily limit reached. Upgrade to Pro.'))
+          setSecretError(t('Daily limit reached. Upgrade to Premium.'))
           return
         }
       }
       setSecretGenerating(true)
       setSecretError(null)
       setSecretStatus(null)
-      const result = await (window as any).electronAPI?.devSecretGenerate?.()
+      const result = await (window as any).nativeBridgeAPI?.devSecretGenerate?.()
       if (!result?.base64Url || !result?.hex) {
         throw new Error('Secret generator unavailable')
       }
@@ -91,7 +92,7 @@ export default function DeveloperTab() {
     setSecretError(null)
     let ok = false
     try {
-      ok = await (window as any).electron?.clipboard?.writeText?.(value)
+      ok = await (window as any).nativeBridge?.clipboard?.writeText?.(value)
     } catch {
       ok = false
     }
@@ -108,7 +109,7 @@ export default function DeveloperTab() {
     try {
       setSecretError(null)
       setSecretStatus(null)
-      const result = await (window as any).electronAPI?.devSecretSelectProject?.()
+      const result = await (window as any).nativeBridgeAPI?.devSecretSelectProject?.()
       if (!result?.success || !result.folder) {
         return
       }
@@ -140,7 +141,7 @@ export default function DeveloperTab() {
         return
       }
       setSecretInjecting(true)
-      const result = await (window as any).electronAPI?.devSecretInjectEnv?.({
+      const result = await (window as any).nativeBridgeAPI?.devSecretInjectEnv?.({
         folder: secretProject.folder,
         key: keyName,
         value: secretValues.base64Url
@@ -169,11 +170,11 @@ export default function DeveloperTab() {
   const dailyLimit = capabilities.dailyGenLimit
   const canGenerate = dailyLimit === null || dailyCount < dailyLimit
   const upgradeRequired = !capabilities.canInjectEnv
-  const upgradeTitle = t('Upgrade to Pro to enable .env injection.')
+  const upgradeTitle = t('Upgrade to Premium to enable .env injection.')
 
   return (
     <div className="developer-tab">
-      <h1>🧩 {t('Developer')}</h1>
+      <h1><Icon name="code" size={22} /> {t('Developer')}</h1>
       <p className="subtitle">{t('Developer Secret Generator')}</p>
       <div className="developer-card">
         <div className="developer-controls">
@@ -201,7 +202,7 @@ export default function DeveloperTab() {
               className="btn-secondary"
               onClick={handleGenerateSecret}
               disabled={secretBusy || !canGenerate}
-              title={!canGenerate ? t('Daily limit reached. Upgrade to Pro.') : undefined}
+              title={!canGenerate ? t('Daily limit reached. Upgrade to Premium.') : undefined}
             >
               {secretGenerating ? t('Generating...') : t('Generate Secret')}
             </button>
@@ -213,7 +214,7 @@ export default function DeveloperTab() {
           </div>
         )}
         {!canGenerate && (
-          <div className="developer-warning">{t('Daily limit reached. Upgrade to Pro.')}</div>
+          <div className="developer-warning">{t('Daily limit reached. Upgrade to Premium.')}</div>
         )}
         <div className="developer-output">
           <div className="developer-output-row">
@@ -250,9 +251,9 @@ export default function DeveloperTab() {
         </div>
         {upgradeRequired && (
           <div className="developer-upgrade">
-            <span>{t('Upgrade to Pro to enable developer tools.')}</span>
-            <button className="btn-secondary" onClick={() => window.dispatchEvent(new Event('open-upgrade'))}>
-              ⭐ {t('Upgrade')}
+            <span>{t('Upgrade to Premium to enable developer tools.')}</span>
+            <button className="btn-secondary" onClick={() => window.dispatchEvent(new Event('open-checkout'))}>
+              <Icon name="crown" size={15} /> {t('Upgrade')}
             </button>
           </div>
         )}
@@ -262,7 +263,7 @@ export default function DeveloperTab() {
           </button>
           <div className="developer-project-meta">
             {upgradeRequired
-              ? t('Upgrade to Pro to enable .env injection.')
+              ? t('Upgrade to Premium to enable .env injection.')
               : secretProject
               ? `${secretProject.folder} · ${secretProject.hasEnv ? t('.env detected') : t('No .env found (will be created)')}`
               : t('No project selected')}

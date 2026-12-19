@@ -2,6 +2,7 @@ import { useState } from 'react'
 import './Onboarding.css'
 import AppFooter from './AppFooter'
 import { useI18n } from '../services/i18n'
+import Icon from './Icon'
 
 interface OnboardingProps {
   onComplete: () => void
@@ -39,48 +40,48 @@ function Onboarding({ onComplete }: OnboardingProps) {
 
         {step === 1 && (
           <div className="onboarding-step">
-            <h1><span className="step-icon">👋</span> {t('Welcome to PassGen!')}</h1>
+            <h1><span className="step-icon"><Icon name="sparkles" size={26} /></span> {t('Welcome to PassGen!')}</h1>
             <p className="step-description">
               {t('Your secure password manager and generator')}
             </p>
             <div className="feature-list">
               <div className="feature-item">
-                <span className="feature-icon">🔐</span>
+                <span className="feature-icon"><Icon name="shield" size={22} /></span>
                 <div>
                   <strong>{t('Generate Strong Passwords')}</strong>
                   <p>{t('Create secure, random passwords with customizable options')}</p>
                 </div>
               </div>
               <div className="feature-item">
-                <span className="feature-icon">☁️</span>
+                <span className="feature-icon"><Icon name="cloud" size={22} /></span>
                 <div>
                   <strong>{t('Cloud Sync')}</strong>
                   <p>{t('Store encrypted vaults in Google Drive or S3-compatible storage')}</p>
                 </div>
               </div>
               <div className="feature-item">
-                <span className="feature-icon">🔒</span>
+                <span className="feature-icon"><Icon name="lock" size={22} /></span>
                 <div>
                   <strong>{t('Military-Grade Encryption')}</strong>
                   <p>{t('All passwords encrypted with AES-256 before storage')}</p>
                 </div>
               </div>
               <div className="feature-item">
-                <span className="feature-icon">🚫</span>
+                <span className="feature-icon"><Icon name="offline" size={22} /></span>
                 <div>
                   <strong>{t('Zero-Knowledge')}</strong>
                   <p>{t('Only you can decrypt your passwords. We never see them.')}</p>
                 </div>
               </div>
               <div className="feature-item">
-                <span className="feature-icon">🔍</span>
+                <span className="feature-icon"><Icon name="search" size={22} /></span>
                 <div>
                   <strong>{t('Search & Organize')}</strong>
                   <p>{t('Quickly find passwords by name, username, or URL')}</p>
                 </div>
               </div>
               <div className="feature-item">
-                <span className="feature-icon">📋</span>
+                <span className="feature-icon"><Icon name="copy" size={22} /></span>
                 <div>
                   <strong>{t('Own Your Storage')}</strong>
                   <p>{t('Store your passwords on your own storage. Never shared anywhere else.')}</p>
@@ -92,13 +93,13 @@ function Onboarding({ onComplete }: OnboardingProps) {
 
         {step === 2 && (
           <div className="onboarding-step">
-            <h1><span className="step-icon">🛡️</span> {t('How It Works')}</h1>
+            <h1><span className="step-icon"><Icon name="shield" size={26} /></span> {t('How It Works')}</h1>
             <p className="step-description">
               {t('Your privacy and security, explained')}
             </p>
             <div className="info-cards">
               <div className="info-card">
-                <h3>1️⃣ {t('Choose Storage')}</h3>
+                <h3>1. {t('Choose Storage')}</h3>
                 <p>
                   {t('Select where to store your encrypted passwords:')}
                   <br />• <strong>{t('Local')}</strong> - {t('Only on your device')}
@@ -108,15 +109,15 @@ function Onboarding({ onComplete }: OnboardingProps) {
                 </p>
               </div>
               <div className="info-card">
-                <h3>2️⃣ {t('Set Master Password')}</h3>
+                <h3>2. {t('Set Master Password')}</h3>
                 <p>
                   {t('Create a strong master password that encrypts all your data.')}
                   <br /><br />
-                  <strong>⚠️ {t('Important:')}</strong> {t('This password cannot be recovered! Make it memorable and keep it safe.')}
+                  <strong><Icon name="warning" size={16} /> {t('Important:')}</strong> {t('This password cannot be recovered! Make it memorable and keep it safe.')}
                 </p>
               </div>
               <div className="info-card">
-                <h3>3️⃣ {t('Start Using')}</h3>
+                <h3>3. {t('Start Using')}</h3>
                 <p>
                   {t('Generate passwords, save them securely, and access them anytime.')}
                   <br /><br />
@@ -129,13 +130,13 @@ function Onboarding({ onComplete }: OnboardingProps) {
 
         {step === 3 && (
           <div className="onboarding-step">
-            <h1><span className="step-icon">⚡</span> {t('Quick Setup Tips')}</h1>
+            <h1><span className="step-icon"><Icon name="zap" size={26} /></span> {t('Quick Setup Tips')}</h1>
             <p className="step-description">
               {t('Get the most out of PassGen')}
             </p>
             <div className="tips-list">
               <div className="tip-item">
-                <span className="tip-number">💡</span>
+                <span className="tip-number"><Icon name="bulb" size={20} /></span>
                 <div>
                   <strong>{t('Master Password Best Practices')}</strong>
                   <ul>
@@ -147,7 +148,7 @@ function Onboarding({ onComplete }: OnboardingProps) {
                 </div>
               </div>
               <div className="tip-item">
-                <span className="tip-number">🔑</span>
+                <span className="tip-number"><Icon name="key" size={20} /></span>
                 <div>
                   <strong>{t('Cloud Storage Credentials')}</strong>
                   <ul>
@@ -159,7 +160,7 @@ function Onboarding({ onComplete }: OnboardingProps) {
                 </div>
               </div>
               <div className="tip-item">
-                <span className="tip-number">🎯</span>
+                <span className="tip-number"><Icon name="target" size={20} /></span>
                 <div>
                   <strong>{t('Getting Started')}</strong>
                   <ul>
@@ -176,11 +177,11 @@ function Onboarding({ onComplete }: OnboardingProps) {
         <div className="onboarding-actions">
           {step > 1 && (
             <button onClick={prevStep} className="btn-secondary">
-              ← {t('Back')}
+              {t('Back')}
             </button>
           )}
           <button onClick={nextStep} className="btn-primary">
-            {step === 3 ? t("Let's Get Started! 🚀") : t('Next →')}
+            {step === 3 ? t("Let's Get Started!") : t('Next')}
           </button>
         </div>
 
