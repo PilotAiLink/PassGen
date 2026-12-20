@@ -52,7 +52,7 @@ Get PassGen Secrets Vault from the Microsoft Store:
 ## User Guide
 
 See the full usage guide, including the Developer tools tab:
-https://github.com/mDeploys/PassGen/blob/main/USER_GUIDE.md
+https://github.com/PilotAiLink/PassGen/blob/main/USER_GUIDE.md
 
 ## System Requirements
 

@@ -653,12 +653,12 @@ function resolveIconPath() {
   }
 }
 
-const HELP_DOCS_URL = 'https://github.com/mDeploys/PassGen'
-const HELP_ISSUES_URL = 'https://github.com/mDeploys/PassGen/issues'
-const HELP_RELEASES_URL = 'https://github.com/mDeploys/PassGen/releases'
-const HELP_WEBSITE_URL = 'https://github.com/mDeploys/PassGen'
-const HELP_TERMS_URL = 'https://github.com/mDeploys/PassGen/blob/main/LICENSE.txt'
-const HELP_PRIVACY_URL = 'https://mdeploys.github.io/PassGen/privacy/'
+const HELP_DOCS_URL = 'https://github.com/PilotAiLink/PassGen'
+const HELP_ISSUES_URL = 'https://github.com/PilotAiLink/PassGen/issues'
+const HELP_RELEASES_URL = 'https://github.com/PilotAiLink/PassGen/releases'
+const HELP_WEBSITE_URL = 'https://pilotai.link'
+const HELP_TERMS_URL = 'https://github.com/PilotAiLink/PassGen/blob/main/LICENSE.txt'
+const HELP_PRIVACY_URL = 'https://pilotailink.github.io/PassGen/privacy/'
 const KEYBOARD_SHORTCUTS_DETAIL =
   'Ctrl+C - Copy password\nCtrl+L - Lock vault\nCtrl+N - New password entry\nCtrl+F - Search vault\nCtrl+Q - Quit application\nF5 - Refresh\nF11 - Toggle fullscreen'
 
@@ -1086,7 +1086,7 @@ async function checkForUpdates(silent = false) {
     const js = `(
       async () => {
         // Fetch latest release from the main PassGen repo
-        const res = await fetch('https://api.github.com/repos/mDeploys/PassGen/releases/latest');
+        const res = await fetch('https://api.github.com/repos/PilotAiLink/PassGen/releases/latest');
         const data = await res.json();
         return { tag: (data.tag_name||'').replace(/^v/, ''), url: data.html_url||'' }
       }
