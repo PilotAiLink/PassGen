@@ -2168,6 +2168,11 @@ function startBridgeServer() {
         res.end('Server Error')
       }
     })
+    // A busy port only disables the browser extension; without this handler Electron shows a crash dialog
+    bridgeServer.on('error', (err) => {
+      console.error('Bridge server failed to start:', err)
+      bridgeServer = null
+    })
     bridgeServer.listen(17865, '127.0.0.1')
   } catch (e) {
     console.error('Bridge server failed to start:', e)
