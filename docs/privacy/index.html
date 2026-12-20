@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PassGen Privacy Policy</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #f6f4fb; --card: #fff; --line: #e7e2f4; --text: #1f1b2e; --muted: #5b546b; --head: #5a3cc3; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0b1026; --card: #131a38; --line: #28315a; --text: #e8eaf6; --muted: #a7aecb; --head: #a99bff; } }
+    body { margin: 0; padding: 0 16px; font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    main { max-width: 760px; margin: 40px auto; padding: 28px 32px 34px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+    h1 { margin: 0 0 8px; font-size: 26px; color: var(--head); }
+    h2 { margin: 24px 0 8px; font-size: 18px; color: var(--head); }
+    a { color: var(--head); }
+    .muted { color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>PassGen Privacy Policy</h1>
+    <p class="muted">PassGen Secrets Vault. Last updated: 2026-12-20</p>
+    <p>PassGen stores your passwords in an encrypted vault on your device. Your master password and unencrypted vault contents are never sent to us.</p>
+
+    <h2>Data PassGen sends, and when</h2>
+    <ul>
+      <li><strong>License key and an install ID</strong> are sent to Polar when you activate Premium. The key is checked again when the app starts.</li>
+      <li><strong>Password breach check:</strong> only the first five characters of a password's hash are sent to Have I Been Pwned. The password itself is not sent.</li>
+      <li><strong>Cloud sync</strong> is optional. If you turn it on, your encrypted vault is stored in the account you choose, such as Google Drive, OneDrive, Supabase or S3-compatible storage. When you connect a Google account, the app reads its email address so it can show which account is connected.</li>
+      <li><strong>Update check:</strong> the app may ask GitHub for the latest version number.</li>
+      <li><strong>Account sign-in from earlier versions:</strong> if you signed in with a PassGen account, your email address and plan are stored on our server, which is hosted by Vercel and Supabase.</li>
+    </ul>
+    <p>Like any website, these services can see your IP address and the time of each request.</p>
+
+    <h2>Payments</h2>
+    <p>Payments are processed by Polar. Polar shares your order details with us, such as your name and email address, but we never receive your full card number.</p>
+
+    <h2>What we do not do</h2>
+    <ul>
+      <li>We do not sell your data.</li>
+      <li>We cannot read your vault or recover your master password.</li>
+    </ul>
+
+    <h2>Deleting your data</h2>
+    <p>You can reset the app in Settings and delete synced copies from your own cloud account. To ask us to delete order or account data, contact us.</p>
+
+    <h2>Contact</h2>
+    <p>For support or privacy questions, open a <a href="https://github.com/mDeploys/PassGen/issues">GitHub issue</a>. Issues are public, so do not include passwords, license keys or other private details.</p>
+  </main>
+</body>
+</html>
