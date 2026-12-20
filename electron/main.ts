@@ -1165,18 +1165,22 @@ function createWindow() {
     return;
   }
 
+  // Never open larger than the screen's free area (small or scaled displays)
+  const { workAreaSize } = screen.getPrimaryDisplay()
   mainWindow = new BrowserWindow({
-    width: 760,
-    height: 600,
-    minWidth: 640,
-    minHeight: 520,
+    width: Math.min(900, workAreaSize.width),
+    height: Math.min(680, workAreaSize.height),
+    minWidth: 720,
+    minHeight: 560,
     frame: false,
     icon: resolveIconPath(),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
       contextIsolation: true,
-      webSecurity: true
+      webSecurity: true,
+      // Slightly smaller content, so every screen fits the window as it opens
+      zoomFactor: 0.88
     }
   })
   mainWindow.center()
