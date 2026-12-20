@@ -1,36 +1,42 @@
 import { contextBridge, ipcRenderer, clipboard } from 'electron'
 
-contextBridge.exposeInMainWorld('electron', {
-  clipboard: {
-    writeText: async (text: string) => {
+const clipboardBridge = {
+  writeText: async (text: string) => {
+    try {
+      clipboard.writeText(text)
+      return true
+    } catch {
       try {
-        clipboard.writeText(text)
-        return true
+        const ok = await ipcRenderer.invoke('clipboard:writeText', text)
+        return !!ok
       } catch {
-        try {
-          const ok = await ipcRenderer.invoke('clipboard:writeText', text)
-          return !!ok
-        } catch {
-          return false
-        }
+        return false
       }
-    },
-    readText: async (): Promise<string> => {
+    }
+  },
+  readText: async (): Promise<string> => {
+    try {
+      return clipboard.readText()
+    } catch {
       try {
-        return clipboard.readText()
+        const txt = await ipcRenderer.invoke('clipboard:readText')
+        return String(txt || '')
       } catch {
-        try {
-          const txt = await ipcRenderer.invoke('clipboard:readText')
-          return String(txt || '')
-        } catch {
-          return ''
-        }
+        return ''
       }
     }
   }
+}
+
+contextBridge.exposeInMainWorld('electron', {
+  clipboard: clipboardBridge
 })
 
-contextBridge.exposeInMainWorld('electronAPI', {
+contextBridge.exposeInMainWorld('nativeBridge', {
+  clipboard: clipboardBridge
+})
+
+const desktopBridge = {
   minimize: () => ipcRenderer.send('window:minimize'),
   maximize: () => ipcRenderer.send('window:maximize'),
   close: () => ipcRenderer.send('window:close'),
@@ -50,6 +56,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   vaultList: () => ipcRenderer.invoke('vault:list'),
   vaultAdd: (entry: any) => ipcRenderer.invoke('vault:add', entry),
   vaultUpdate: (entry: any) => ipcRenderer.invoke('vault:update', entry),
+  vaultDelete: (entryId: string) => ipcRenderer.invoke('vault:delete', entryId),
   vaultExportEncrypted: () => ipcRenderer.invoke('vault:exportEncrypted'),
   vaultImportEncrypted: (data: string) => ipcRenderer.invoke('vault:importEncrypted', data),
   vaultImportLegacy: (entries: Array<{ filename: string; data: string }>, masterPassword: string) => ipcRenderer.invoke('vault:importLegacy', entries, masterPassword),
@@ -77,6 +84,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   authLogout: () => ipcRenderer.invoke('auth:logout'),
   licenseGetMe: () => ipcRenderer.invoke('license:getMe'),
   licenseRedeem: (payload: { licenseKey: string; deviceId?: string }) => ipcRenderer.invoke('license:redeem', payload),
+  licensePolarRedeem: (payload: { key: string; deviceId?: string }) => ipcRenderer.invoke('license:polarRedeem', payload),
+  licensePolarValidate: (payload: { key: string; activationId?: string | null }) => ipcRenderer.invoke('license:polarValidate', payload),
   openExternal: (url: string) => ipcRenderer.invoke('app:openExternal', url),
   settingsGet: () => ipcRenderer.invoke('settings:get'),
   settingsSet: (payload: { minimizeToTray?: boolean }) => ipcRenderer.invoke('settings:set', payload),
@@ -88,7 +97,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('auth:updated', listener)
     return () => ipcRenderer.removeListener('auth:updated', listener)
   }
-})
+}
+
+contextBridge.exposeInMainWorld('electronAPI', desktopBridge)
+contextBridge.exposeInMainWorld('nativeBridgeAPI', desktopBridge)
 
 declare global {
   interface Window {
@@ -111,6 +123,7 @@ declare global {
       vaultList: () => Promise<any[]>
       vaultAdd: (entry: any) => Promise<void>
       vaultUpdate: (entry: any) => Promise<void>
+      vaultDelete: (entryId: string) => Promise<void>
       vaultExportEncrypted: () => Promise<string>
       vaultImportEncrypted: (data: string) => Promise<void>
       vaultImportLegacy: (entries: Array<{ filename: string; data: string }>, masterPassword: string) => Promise<{ imported: number; skipped: number }>

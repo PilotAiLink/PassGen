@@ -1,12 +1,18 @@
 import { useEffect, useState } from 'react'
 import './UpgradeModal.css'
+import { UPGRADE_PRICE_LABEL } from '../services/upgrade'
 import './SettingsModal.css'
 import { useI18n } from '../services/i18n'
+import { useTheme, type Theme } from '../services/theme'
 import { ConfigStore } from '../services/configStore'
 import type { ProviderId } from '../services/storageTypes'
-import googleIconSvg from '../assets/google-g.svg?raw'
+import { getPremiumTier } from '../services/license'
+import Icon from './Icon'
 
-const googleIconUrl = `data:image/svg+xml;utf8,${encodeURIComponent(googleIconSvg)}`
+// Passkeys only work on https or localhost; the packaged app uses its own scheme.
+const PASSKEY_AVAILABLE =
+  window.location.protocol === 'https:' ||
+  (window.location.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname))
 
 interface SettingsModalProps {
   open: boolean
@@ -15,6 +21,7 @@ interface SettingsModalProps {
 
 export default function SettingsModal({ open, onClose }: SettingsModalProps) {
   const { t, language, setLanguage } = useI18n()
+  const [theme, setTheme] = useTheme()
   const [passkeyBusy, setPasskeyBusy] = useState(false)
   const [passkeyMessage, setPasskeyMessage] = useState<string | null>(null)
   const [hasPasskey, setHasPasskey] = useState(() => {
@@ -31,7 +38,7 @@ export default function SettingsModal({ open, onClose }: SettingsModalProps) {
 
   useEffect(() => {
     if (!open) return
-    const api = (window as any).electronAPI
+    const api = (window as any).nativeBridgeAPI
     if (!api?.settingsGet) return
     api.settingsGet()
       .then((result: any) => {
@@ -44,7 +51,7 @@ export default function SettingsModal({ open, onClose }: SettingsModalProps) {
 
   useEffect(() => {
     if (!open) return
-    const api = (window as any).electronAPI
+    const api = (window as any).nativeBridgeAPI
     if (!api?.storageProviderStatus && !api?.vaultStatus) return
 
     const loadLocation = async () => {
@@ -73,11 +80,14 @@ export default function SettingsModal({ open, onClose }: SettingsModalProps) {
 
     loadLocation()
   }, [open])
-  const openPremiumSignIn = () => {
+  const openCloudSync = () => {
     onClose()
     window.dispatchEvent(new Event('open-storage-setup'))
   }
   const openPremiumUpgrade = () => {
+    window.dispatchEvent(new Event('open-checkout'))
+  }
+  const openLicenseEntry = () => {
     onClose()
     window.dispatchEvent(new Event('open-upgrade'))
   }
@@ -87,7 +97,7 @@ export default function SettingsModal({ open, onClose }: SettingsModalProps) {
   }
 
   const handleChangeVaultFolder = async () => {
-    const api = (window as any).electronAPI
+    const api = (window as any).nativeBridgeAPI
     if (!api?.storageSelectVaultFolder || !api?.storageConfigure) {
       setVaultLocationError(t('Vault backend is not available'))
       return
@@ -180,7 +190,7 @@ export default function SettingsModal({ open, onClose }: SettingsModalProps) {
       store.setPasskeyCredential(credential.id, 'passkey-registered')
       setHasPasskey(true)
       try {
-        await (window as any).electronAPI?.passkeyStoreKey?.(store.getInstallId())
+        await (window as any).nativeBridgeAPI?.passkeyStoreKey?.(store.getInstallId())
         setPasskeyMessage(t('Passkey setup successful! You can now unlock with your biometric.'))
       } catch (error) {
         setPasskeyMessage(t('Passkey created, but unlock is not enabled on this device. {{message}}', {
@@ -200,7 +210,7 @@ export default function SettingsModal({ open, onClose }: SettingsModalProps) {
   }
   const handleMinimizeToTrayChange = async (value: boolean) => {
     setMinimizeToTray(value)
-    const api = (window as any).electronAPI
+    const api = (window as any).nativeBridgeAPI
     if (!api?.settingsSet) return
     try {
       const result = await api.settingsSet({ minimizeToTray: value })
@@ -212,13 +222,14 @@ export default function SettingsModal({ open, onClose }: SettingsModalProps) {
     }
   }
   if (!open) return null
+  const isPremium = getPremiumTier() !== 'free'
   const passkeyStatus = passkeyMessage || (hasPasskey ? t('Passkey setup successful! You can now unlock with your biometric.') : null)
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal settings-modal" onClick={(e) => e.stopPropagation()}>
         <h2>{t('Settings')}</h2>
         <div className="settings-grid">
-          <div className="settings-section settings-section--full">
+          <div className="settings-section">
             <label htmlFor="app-language">{t('Language')}</label>
             <select
               id="app-language"
@@ -227,6 +238,13 @@ export default function SettingsModal({ open, onClose }: SettingsModalProps) {
             >
               <option value="en">{t('English')}</option>
               <option value="ar">{t('Arabic')}</option>
+            </select>
+          </div>
+          <div className="settings-section">
+            <label htmlFor="app-theme">{t('Appearance')}</label>
+            <select id="app-theme" value={theme} onChange={(e) => setTheme(e.target.value as Theme)}>
+              <option value="light">{t('Light mode')}</option>
+              <option value="dark">{t('Dark mode')}</option>
             </select>
           </div>
           <div className="settings-section settings-section--full">
@@ -241,26 +259,26 @@ export default function SettingsModal({ open, onClose }: SettingsModalProps) {
             </label>
           </div>
           <div className="settings-section settings-section--full">
-            <label>{t('Premium Access')}</label>
-            <div className="settings-premium-card">
-              <div className="settings-premium-option">
-                <div className="settings-premium-title">{t('Already Premium?')}</div>
-                <div className="settings-premium-sub">{t('Sign in with Google to connect cloud storage.')}</div>
-                <button className="btn-secondary settings-google-btn" onClick={openPremiumSignIn}>
-                  <img
-                    src={googleIconUrl}
-                    alt="Google"
-                  />
-                  {t('Continue with Google')}
-                </button>
-              </div>
-              <div className="settings-premium-option">
-                <div className="settings-premium-title">{t('Become Premium')}</div>
-                <div className="settings-premium-sub">{t('Pick a plan on the payment page, then enter your license key.')}</div>
-                <button className="btn-secondary" onClick={openPremiumUpgrade}>
-                  {t('Pick a Plan')}
-                </button>
-              </div>
+            <label>{t('PassGen Premium')}</label>
+            <div className="settings-premium-option">
+              {isPremium ? (
+                <>
+                  <div className="settings-premium-title"><Icon name="check" size={16} /> {t('Premium active')}</div>
+                  <div className="settings-premium-actions">
+                    <button className="btn-secondary" onClick={openCloudSync}>{t('Set Up Cloud Sync')}</button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="settings-premium-sub">{t('One plan with everything: unlimited passwords, cloud sync and backups.')}</div>
+                  <div className="settings-premium-actions">
+                    <button className="btn-primary" onClick={openPremiumUpgrade}>
+                      {t('Upgrade – {{price}}', { price: UPGRADE_PRICE_LABEL })}
+                    </button>
+                    <button className="btn-secondary" onClick={openLicenseEntry}>{t('Enter License Key')}</button>
+                  </div>
+                </>
+              )}
             </div>
           </div>
           <div className="settings-section settings-section--full">
@@ -285,6 +303,7 @@ export default function SettingsModal({ open, onClose }: SettingsModalProps) {
             </div>
             {vaultLocationError && <div className="settings-location-error">{vaultLocationError}</div>}
           </div>
+          {PASSKEY_AVAILABLE && (
           <div className="settings-section">
             <label>{t('Setup Passkey')}</label>
             <div className="settings-passkey-card">
@@ -295,10 +314,11 @@ export default function SettingsModal({ open, onClose }: SettingsModalProps) {
               {passkeyStatus && <div className="settings-passkey-status">{passkeyStatus}</div>}
             </div>
           </div>
-          <div className="settings-section">
+          )}
+          <div className="settings-section settings-section--full">
             <label>{t('Reset App')}</label>
             <div className="settings-reset-card">
-              <div className="settings-premium-sub">{t('Clear local data and restart wizard')}</div>
+              <div className="settings-premium-sub">{t('Clears settings and restarts setup. Your vault file and license are kept.')}</div>
               <button className="settings-danger-btn" onClick={handleResetApp}>
                 {t('Reset App')}
               </button>

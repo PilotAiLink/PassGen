@@ -11,18 +11,13 @@ import PasswordVault from './components/PasswordVault'
 import { CustomTitleBar } from './components/CustomTitleBar'
 import { StorageManager } from './services/storageManager'
 import { ConfigStore } from './services/configStore'
-import { applyRemoteLicense, getPremiumTier } from './services/license'
+import { applyRemoteLicense, getPremiumTier, syncPolarLicense } from './services/license'
 import { useI18n } from './services/i18n'
+import { openUpgradeCheckout } from './services/upgrade'
+import { createPassword, type PasswordOptions } from './services/passwordGenerator'
 import SettingsModal from './components/SettingsModal'
 import DeveloperTab from './components/DeveloperTab'
-
-interface PasswordOptions {
-  length: number
-  uppercase: boolean
-  lowercase: boolean
-  numbers: boolean
-  symbols: boolean
-}
+import Icon from './components/Icon'
 
 type AppMode = 'onboarding' | 'setup' | 'auth' | 'generator' | 'vault' | 'developer'
 
@@ -58,15 +53,24 @@ function App() {
 
   useEffect(() => {
     const openUpgrade = () => setShowUpgrade(true)
+    // Explicit "Upgrade" buttons go straight to the Polar checkout page.
+    const openCheckout = () => {
+      if (getPremiumTier() !== 'free') { setShowUpgrade(true); return }
+      openUpgradeCheckout().catch((error) => {
+        alert(t('Failed to open payment page: {{message}}', { message: (error as Error)?.message || 'Unknown error' }))
+      })
+    }
     const openTerms = () => setShowTerms(true)
     const openStorageSetup = () => setShowStorageSetup(true)
     const openSettings = () => setShowSettings(true)
     window.addEventListener('open-upgrade', openUpgrade as EventListener)
+    window.addEventListener('open-checkout', openCheckout as EventListener)
     window.addEventListener('open-terms', openTerms as EventListener)
     window.addEventListener('open-storage-setup', openStorageSetup as EventListener)
     window.addEventListener('open-settings', openSettings as EventListener)
     return () => {
       window.removeEventListener('open-upgrade', openUpgrade as EventListener)
+      window.removeEventListener('open-checkout', openCheckout as EventListener)
       window.removeEventListener('open-terms', openTerms as EventListener)
       window.removeEventListener('open-storage-setup', openStorageSetup as EventListener)
       window.removeEventListener('open-settings', openSettings as EventListener)
@@ -80,11 +84,12 @@ function App() {
   }, [])
 
   useEffect(() => {
-    const api = (window as any).electronAPI
+    const api = (window as any).nativeBridgeAPI
     if (!api?.licenseGetMe) return
     let cancelled = false
 
     const syncLicense = async () => {
+      await syncPolarLicense()
       try {
         const me = await api.licenseGetMe()
         if (!cancelled) applyRemoteLicense(me)
@@ -171,7 +176,7 @@ function App() {
       return
     }
     // Notify main that vault is unlocked (for extension session)
-    try { (window as any).electronAPI?.vaultUnlocked?.() } catch {}
+    try { (window as any).nativeBridgeAPI?.vaultUnlocked?.() } catch {}
     setMode('vault')
   }
 
@@ -271,7 +276,7 @@ function App() {
         try {
           await storageManager.initializeEncryptionWithPasskey(installId)
           setPasskeyNotice(null)
-          try { (window as any).electronAPI?.vaultUnlocked?.() } catch {}
+          try { (window as any).nativeBridgeAPI?.vaultUnlocked?.() } catch {}
           setMode('vault')
         } catch (e) {
           alert(t('Passkey unlock failed: {{message}}', { message: (e as Error).message }))
@@ -290,24 +295,7 @@ function App() {
   }
 
   const generatePassword = () => {
-    let charset = ''
-    if (options.lowercase) charset += 'abcdefghijklmnopqrstuvwxyz'
-    if (options.uppercase) charset += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
-    if (options.numbers) charset += '0123456789'
-    if (options.symbols) charset += '!@#$%^&*()_+-=[]{}|;:,.<>?'
-
-    if (charset === '') {
-      alert(t('Please select at least one character type'))
-      return
-    }
-
-    let newPassword = ''
-    for (let i = 0; i < options.length; i++) {
-      const randomIndex = Math.floor(Math.random() * charset.length)
-      newPassword += charset[randomIndex]
-    }
-
-    setPassword(newPassword)
+    setPassword(createPassword(options))
     setCopied(false)
   }
 
@@ -328,7 +316,15 @@ function App() {
   }
 
   const handleOptionChange = (key: keyof PasswordOptions, value: boolean | number) => {
-    setOptions(prev => ({ ...prev, [key]: value }))
+    const next = { ...options, [key]: value }
+    const nextPassword = createPassword(next)
+    if (!nextPassword) return // keep at least one character type selected
+    setOptions(next)
+    // Changes apply at once to a password that is already shown.
+    if (password) {
+      setPassword(nextPassword)
+      setCopied(false)
+    }
   }
 
   const switchToGenerator = () => {
@@ -346,14 +342,14 @@ function App() {
     if (!proceed) return
     try {
       const cfg = new ConfigStore()
-      ;(window as any).electronAPI?.passkeyClearKey?.(cfg.getInstallId())
+      ;(window as any).nativeBridgeAPI?.passkeyClearKey?.(cfg.getInstallId())
     } catch {}
     storageManager.resetApp()
     setMasterPassword('')
     setMasterPasswordInput('')
     setShowOnboarding(true)
     setMode('onboarding')
-    // Force a clean reload to ensure all state resets consistently in Electron
+    // Force a clean reload to ensure all state resets consistently on app runtime
     setTimeout(() => {
       window.location.reload()
     }, 50)
@@ -388,7 +384,7 @@ function App() {
         {mode === 'auth' && (
           <div className="auth-screen">
             <div className="auth-logo">
-              <img src="icon.png" alt="PassGen Logo" width="80" height="80" />
+              <img src="icon.png" alt="PassGen Logo" width="48" height="48" />
             </div>
             <h1 className="auth-title">PassGen</h1>
             <p className="auth-subtitle">{hasVault ? t('Enter your master password') : t('Set a new master password')}</p>
@@ -409,15 +405,7 @@ function App() {
                   onClick={() => setShowPassword(!showPassword)}
                   title={showPassword ? t('Hide password') : t('Show password')}
                 >
-                  {showPassword ? (
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46A11.804 11.804 0 0 0 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/>
-                    </svg>
-                  ) : (
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
-                    </svg>
-                  )}
+                  <Icon name={showPassword ? 'eyeOff' : 'eye'} size={20} />
                 </button>
               </div>
               {!hasVault && (
@@ -430,7 +418,7 @@ function App() {
                 />
               )}
               {passwordHint && hasVault && (
-                <p className="password-hint">💡 {t('Hint: {{hint}}', { hint: passwordHint })}</p>
+                <p className="password-hint"><Icon name="bulb" size={16} /> {t('Hint: {{hint}}', { hint: passwordHint })}</p>
               )}
               <button onClick={handleMasterPasswordSubmit} className="auth-btn">
                 {hasVault ? t('Unlock Vault') : t('Set Master Password')}
@@ -455,40 +443,40 @@ function App() {
                 onClick={() => setMode('vault')}
                 className={mode === 'vault' ? 'active' : ''}
               >
-                <span className="tab-icon" aria-hidden="true">🗄️</span>
+                <span className="tab-icon" aria-hidden="true"><Icon name="vault" size={15} /></span>
                 <span className="tab-label">{t('Vault')}</span>
               </button>
               <button
                 onClick={() => setMode('generator')}
                 className={mode === 'generator' ? 'active' : ''}
               >
-                <span className="tab-icon" aria-hidden="true">🔧</span>
+                <span className="tab-icon" aria-hidden="true"><Icon name="sparkles" size={15} /></span>
                 <span className="tab-label">{t('Generator')}</span>
               </button>
               <button
                 onClick={() => setMode('developer')}
                 className={mode === 'developer' ? 'active' : ''}
               >
-                <span className="tab-icon" aria-hidden="true">🧩</span>
+                <span className="tab-icon" aria-hidden="true"><Icon name="code" size={15} /></span>
                 <span className="tab-label">{t('Developer')}</span>
               </button>
             </div>
             {showUpgradeBanner && (
               <div className="upgrade-inline-banner">
                 <span>{t('Free plan: 4 passwords. Upgrade to unlock unlimited entries and sync.')}</span>
-                <button className="upgrade-inline-btn" onClick={() => setShowUpgrade(true)}>⭐ {t('Upgrade')}</button>
+                <button className="upgrade-inline-btn" onClick={() => window.dispatchEvent(new Event('open-checkout'))}><Icon name="crown" size={15} /> {t('Upgrade')}</button>
               </div>
             )}
           </>
         )}
 
         {mode === 'vault' && (
-          <PasswordVault storageManager={storageManager} onGenerateNew={switchToGenerator} />
+          <PasswordVault storageManager={storageManager} onGenerateNew={switchToGenerator} createPassword={() => createPassword(options)} />
         )}
 
         {mode === 'generator' && (
           <>
-            <h1>🔐 PassGen</h1>
+            <h1><Icon name="sparkles" size={22} /> PassGen</h1>
             <p className="subtitle">{t('Generate Secure Passwords')}</p>
 
             <div className="password-display">
@@ -504,7 +492,7 @@ function App() {
                 className="copy-btn"
                 disabled={!password}
               >
-                {copied ? `✓ ${t('Copied!')}` : `📋 ${t('Copy')}`}
+                <Icon name={copied ? 'check' : 'copy'} size={15} /> {copied ? t('Copied!') : t('Copy')}
               </button>
             </div>
 

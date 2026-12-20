@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
+import { Capacitor } from '@capacitor/core'
 import './CustomTitleBar.css'
 import { useI18n } from '../services/i18n'
+import { useTheme } from '../services/theme'
 
 interface CustomTitleBarProps {
   title?: string
@@ -9,17 +11,19 @@ interface CustomTitleBarProps {
 export const CustomTitleBar: React.FC<CustomTitleBarProps> = ({ title = 'PassGen' }) => {
   const [activeMenu, setActiveMenu] = useState<string | null>(null)
   const { t } = useI18n()
+  const [theme, setTheme] = useTheme()
+  const themeLabel = theme === 'dark' ? t('Light mode') : t('Dark mode')
 
   const handleMinimize = () => {
-    (window as any).electronAPI?.minimize()
+    (window as any).nativeBridgeAPI?.minimize()
   }
 
   const handleMaximize = () => {
-    (window as any).electronAPI?.maximize()
+    (window as any).nativeBridgeAPI?.maximize()
   }
 
   const handleClose = () => {
-    (window as any).electronAPI?.close()
+    (window as any).nativeBridgeAPI?.close()
   }
 
   const toggleMenu = (menu: string) => {
@@ -32,19 +36,14 @@ export const CustomTitleBar: React.FC<CustomTitleBarProps> = ({ title = 'PassGen
 
   const sendHelpAction = (channel: string) => {
     closeMenus()
-    ;(window as any).electronAPI?.emit?.(channel)
+      ; (window as any).nativeBridgeAPI?.emit?.(channel)
   }
 
   return (
     <div className="custom-title-bar">
       <div className="title-bar-left">
-        <div className="app-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z" fill="currentColor"/>
-            <path d="M10 17l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z" fill="white"/>
-          </svg>
-        </div>
-        <span className="app-title">{title}</span>
+        <img src="icon.png" alt="" className="title-bar-logo" />
+        <span className="title-bar-name">{title}</span>
 
         <div className="menu-bar">
           <div className="menu-item">
@@ -153,23 +152,42 @@ export const CustomTitleBar: React.FC<CustomTitleBarProps> = ({ title = 'PassGen
         </div>
       </div>
 
-      <div className="title-bar-right">
-        <button className="title-bar-button minimize-btn" onClick={handleMinimize} title={t('Minimize')}>
-          <svg width="12" height="12" viewBox="0 0 12 12">
-            <path d="M0 6h12" stroke="currentColor" strokeWidth="1"/>
-          </svg>
-        </button>
-        <button className="title-bar-button maximize-btn" onClick={handleMaximize} title={t('Maximize')}>
-          <svg width="12" height="12" viewBox="0 0 12 12">
-            <rect x="1" y="1" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="1"/>
-          </svg>
-        </button>
-        <button className="title-bar-button close-btn" onClick={handleClose} title={t('Close')}>
-          <svg width="12" height="12" viewBox="0 0 12 12">
-            <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" strokeWidth="1"/>
-          </svg>
-        </button>
-      </div>
+      {!Capacitor.isNativePlatform() && (
+        <div className="title-bar-right">
+          <button
+            className="title-bar-button theme-btn"
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            title={themeLabel}
+            aria-label={themeLabel}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              {theme === 'dark' ? (
+                <>
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+                </>
+              ) : (
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+              )}
+            </svg>
+          </button>
+          <button className="title-bar-button minimize-btn" onClick={handleMinimize} title={t('Minimize')}>
+            <svg width="12" height="12" viewBox="0 0 12 12">
+              <path d="M0 6h12" stroke="currentColor" strokeWidth="1" />
+            </svg>
+          </button>
+          <button className="title-bar-button maximize-btn" onClick={handleMaximize} title={t('Maximize')}>
+            <svg width="12" height="12" viewBox="0 0 12 12">
+              <rect x="1" y="1" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="1" />
+            </svg>
+          </button>
+          <button className="title-bar-button close-btn" onClick={handleClose} title={t('Close')}>
+            <svg width="12" height="12" viewBox="0 0 12 12">
+              <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" strokeWidth="1" />
+            </svg>
+          </button>
+        </div>
+      )}
     </div>
   )
 }

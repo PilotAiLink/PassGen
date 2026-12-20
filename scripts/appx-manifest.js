@@ -41,5 +41,18 @@ module.exports = async function appxManifestCreated(manifestPath) {
     )
   }
 
+  if (!/<uap:Protocol\b[^>]*\bName="passgen"/i.test(updated)) {
+    const protocolExtension = `
+      <Extensions>
+        <uap:Extension Category="windows.protocol">
+          <uap:Protocol Name="passgen">
+            <uap:DisplayName>PassGen</uap:DisplayName>
+          </uap:Protocol>
+        </uap:Extension>
+      </Extensions>
+`
+    updated = updated.replace(/(\s*)<\/Application>/i, `${protocolExtension}$1</Application>`)
+  }
+
   await fs.promises.writeFile(manifestPath, updated)
 }

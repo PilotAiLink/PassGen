@@ -1,8 +1,10 @@
 .custom-title-bar {
   display: flex;
+  width: 100%;
+  flex-shrink: 0;
   justify-content: space-between;
   align-items: center;
-  height: 40px;
+  height: 32px;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
   padding: 0 8px;
@@ -16,26 +18,25 @@
 .title-bar-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   flex: 1;
 }
 
-.app-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  color: white;
-  margin-left: 4px;
+.title-bar-logo {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  margin-inline-start: 4px;
+  /* The original logo, rendered in white */
+  filter: brightness(0) invert(1);
 }
 
-.app-title {
+.title-bar-name {
   font-size: 13px;
   font-weight: 600;
+  line-height: 18px;
   letter-spacing: 0.3px;
   color: white;
-  opacity: 0.95;
 }
 
 .menu-bar {
@@ -52,8 +53,8 @@
   background: transparent;
   border: none;
   color: white;
-  padding: 6px 12px;
-  font-size: 13px;
+  padding: 4px 9px;
+  font-size: 12px;
   cursor: pointer;
   border-radius: 4px;
   transition: all 0.2s;
@@ -149,7 +150,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
+  width: 40px;
   height: 32px;
   background: transparent;
   border: none;
@@ -176,5 +177,5 @@
 
 /* Adjust app content to account for custom title bar */
 .app-content {
-  height: calc(100vh - 40px);
+  height: calc(100vh - 32px);
 }

@@ -2,7 +2,22 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
 import './index.css'
+import './theme-dark.css'
+import { applyTheme } from './services/theme'
 import { I18nProvider } from './services/i18n'
+import { setupRevenueCat } from './services/revenuecat'
+
+applyTheme()
+setupRevenueCat()
+
+import { Capacitor } from '@capacitor/core'
+import { capacitorNativeBridgeAPI, capacitorNativeClipboard } from './mobile/capacitorNativeBridgeAPI'
+
+if (Capacitor.isNativePlatform()) {
+  console.log('[Mobile] Injecting Capacitor native bridge...')
+    ; (window as any).nativeBridgeAPI = capacitorNativeBridgeAPI
+    ; (window as any).nativeBridge = { clipboard: capacitorNativeClipboard }
+}
 
 // Add error logging
 window.addEventListener('error', (event) => {

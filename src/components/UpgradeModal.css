@@ -578,3 +578,111 @@
   .upgrade-modal h2 { text-align: left; }
   .payment-method-selector { grid-template-columns: 1fr; gap: 8px; }
 }
+
+/* Upgrade window */
+.premium-modal {
+  position: relative;
+  max-width: 420px;
+  padding: 22px 24px 18px;
+  color: #334155;
+}
+
+.premium-close {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 10px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #64748b;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.premium-close:hover { background: #f1f5f9; }
+
+.premium-price {
+  margin: 0 0 14px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.premium-price strong {
+  color: #111827;
+  font-size: 1.6rem;
+}
+
+.premium-benefits {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.premium-benefits li::before {
+  content: '✓';
+  margin-inline-end: 8px;
+  color: #667eea;
+  font-weight: 700;
+}
+
+.premium-buy {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.premium-key {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.premium-key label { font-size: 0.85rem; font-weight: 600; }
+
+.premium-key-row { display: flex; gap: 8px; }
+
+.premium-key-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.premium-key-row button {
+  padding: 8px 14px;
+  border: 1px solid #667eea;
+  border-radius: 8px;
+  background: #fff;
+  color: #4c5fd5;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.premium-key-row button:disabled { opacity: 0.5; cursor: default; }
+
+.premium-link {
+  justify-self: start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #4c5fd5;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  cursor: pointer;
+}

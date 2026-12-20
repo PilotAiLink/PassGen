@@ -478,3 +478,41 @@
   transform: translateY(-1px);
   box-shadow: 0 4px 16px rgba(102, 126, 234, 0.5);
 }
+
+.form-group .checkbox-row {
+  display: flex;
+}
+
+.form-group .checkbox-row input {
+  width: auto;
+  flex: none;
+}
+
+.config-actions .submit-btn {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  margin-top: 0;
+}
+
+/* Keep the whole provider list and its button visible when the window opens */
+.modal.modal-scroll {
+  max-height: 96vh;
+  padding: 12px 20px;
+}
+
+.modal-scroll .provider-option {
+  padding: 6px 12px;
+  margin-bottom: 5px;
+}
+
+.modal-scroll .info-banner,
+.modal-scroll .step-card {
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+
+.modal-scroll .premium-option {
+  padding: 8px;
+  gap: 4px;
+}

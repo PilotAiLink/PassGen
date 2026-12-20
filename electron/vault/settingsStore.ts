@@ -7,6 +7,7 @@ interface VaultSettings {
 }
 
 const store = new Store<VaultSettings>({
+  projectName: 'passgen',
   name: 'passgen-settings',
   defaults: {
     activeProviderId: 'local',

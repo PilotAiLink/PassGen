@@ -1,8 +1,8 @@
 .settings-modal {
   max-width: 620px;
   padding: 18px;
-  max-height: none;
-  overflow: hidden;
+  max-height: 90vh;
+  overflow-y: auto;
   background: linear-gradient(160deg, #ffffff, #ede9fe);
   border: 1px solid rgba(196, 181, 253, 0.9);
   box-shadow: 0 16px 36px rgba(76, 29, 149, 0.18);
@@ -122,19 +122,17 @@
 
 
 .settings-reset-card {
-  border: 1px dashed #f3b4b4;
-  border-radius: 12px;
-  padding: 10px;
-  background: #fff5f5;
-  display: grid;
-  gap: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .settings-danger-btn {
-  align-self: start;
-  background: #dc2626;
-  color: #fff;
-  border: none;
+  flex-shrink: 0;
+  background: #fff;
+  color: #b91c1c;
+  border: 1px solid #f3b4b4;
   border-radius: 8px;
   padding: 8px 12px;
   font-weight: 700;
@@ -142,19 +140,13 @@
 }
 
 .settings-danger-btn:hover {
-  background: #b91c1c;
+  background: #fee2e2;
 }
 
-.settings-google-btn {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.settings-google-btn img {
-  width: 16px;
-  height: 16px;
-  object-fit: contain;
+.settings-premium-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .settings-modal .btn-secondary {

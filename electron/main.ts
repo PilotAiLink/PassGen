@@ -65,6 +65,7 @@ type AppSettings = {
 }
 
 const appSettingsStore = new Store<AppSettings>({
+  projectName: 'passgen',
   name: 'passgen-app-settings',
   defaults: {
     minimizeToTray: true
@@ -657,7 +658,7 @@ const HELP_ISSUES_URL = 'https://github.com/mDeploys/PassGen/issues'
 const HELP_RELEASES_URL = 'https://github.com/mDeploys/PassGen/releases'
 const HELP_WEBSITE_URL = 'https://mdeploy.dev'
 const HELP_TERMS_URL = 'https://github.com/mDeploys/PassGen/blob/main/LICENSE.txt'
-const HELP_PRIVACY_URL = 'https://passgen.mdeploy.dev/privacy'
+const HELP_PRIVACY_URL = 'https://pass-gen-pied-five.vercel.app/privacy'
 const KEYBOARD_SHORTCUTS_DETAIL =
   'Ctrl+C - Copy password\nCtrl+L - Lock vault\nCtrl+N - New password entry\nCtrl+F - Search vault\nCtrl+Q - Quit application\nF5 - Refresh\nF11 - Toggle fullscreen'
 
@@ -903,7 +904,7 @@ function setApplicationMenu() {
             ...(result === 'true' ? [] : [{
               label: 'Upgrade to Premium',
               click: () => {
-                mainWindow?.webContents.executeJavaScript(`window.dispatchEvent(new Event('open-upgrade'))`)
+                mainWindow?.webContents.executeJavaScript(`window.dispatchEvent(new Event('open-checkout'))`)
               }
             } as Electron.MenuItemConstructorOptions, { type: 'separator' } as Electron.MenuItemConstructorOptions]),
             { role: 'quit' } as Electron.MenuItemConstructorOptions
@@ -991,7 +992,7 @@ function buildDefaultMenu() {
         {
           label: 'Upgrade to Premium',
           click: () => {
-            mainWindow?.webContents.executeJavaScript(`window.dispatchEvent(new Event('open-upgrade'))`)
+            mainWindow?.webContents.executeJavaScript(`window.dispatchEvent(new Event('open-checkout'))`)
           }
         },
         { type: 'separator' },
@@ -1164,18 +1165,22 @@ function createWindow() {
     return;
   }
 
+  // Never open larger than the screen's free area (small or scaled displays)
+  const { workAreaSize } = screen.getPrimaryDisplay()
   mainWindow = new BrowserWindow({
-    width: 900,
-    height: 680,
-    minWidth: 800,
-    minHeight: 600,
+    width: Math.min(900, workAreaSize.width),
+    height: Math.min(680, workAreaSize.height),
+    minWidth: 720,
+    minHeight: 560,
     frame: false,
     icon: resolveIconPath(),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
       contextIsolation: true,
-      webSecurity: true
+      webSecurity: true,
+      // Slightly smaller content, so every screen fits the window as it opens
+      zoomFactor: 0.88
     }
   })
   mainWindow.center()
@@ -1403,8 +1408,10 @@ ipcMain.handle('settings:set', async (_event, payload: { minimizeToTray?: boolea
   }
 })
 
-// Prevent multiple instances
-const gotTheLock = app.requestSingleInstanceLock();
+const isVaultSelfTest = process.argv.includes('--vault-self-test')
+
+// Prevent multiple instances. Self-tests must still run while a packaged app is open.
+const gotTheLock = isVaultSelfTest || app.requestSingleInstanceLock();
 
 if (!gotTheLock) {
   app.quit();
@@ -1451,7 +1458,7 @@ if (!gotTheLock) {
         })
       }
     }
-    if (process.argv.includes('--vault-self-test')) {
+    if (isVaultSelfTest) {
       runVaultSelfTests()
         .then(() => app.quit())
         .catch((error) => {
@@ -1661,6 +1668,13 @@ ipcMain.handle('vault:update', async (_event, entry) => {
   return vaultRepository.updateEntry(entry)
 })
 
+ipcMain.handle('vault:delete', async (_event, entryId: string) => {
+  if (!entryId) {
+    throw new Error('Missing entry id')
+  }
+  return vaultRepository.deleteEntry(entryId)
+})
+
 ipcMain.handle('vault:exportEncrypted', async () => {
   return vaultRepository.exportEncrypted()
 })
@@ -1755,6 +1769,76 @@ ipcMain.handle('license:getMe', async () => {
 
   const data = JSON.parse(responseText || '{}')
   return { email: data.email, plan: data.plan, isPremium: data.isPremium }
+})
+
+// --- Polar license keys (single Premium plan) ---
+// Public customer-portal endpoints: no access token is needed or shipped.
+const POLAR_LICENSE_API = 'https://api.polar.sh/v1/customer-portal/license-keys'
+const POLAR_ORGANIZATION_ID = '7377e4c5-22cf-4d41-a8fc-9a933e3067ca'
+const POLAR_LICENSE_BENEFIT_ID = '7dee3520-4080-4182-b05d-34a0918d357f'
+
+async function polarLicensePost(endpoint: string, body: Record<string, unknown>): Promise<{ status: number; data: any }> {
+  const response = await fetch(`${POLAR_LICENSE_API}/${endpoint}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  })
+  let data: any = null
+  try { data = await response.json() } catch { data = null }
+  return { status: response.status, data }
+}
+
+type PolarLicenseResult =
+  | { ok: true; activationId: string | null; expiresAt: string | null }
+  | { ok: false; reason: 'not_found' | 'activation_limit' }
+
+// First use of a key on this device: activate (when the benefit limits activations), then validate.
+ipcMain.handle('license:polarRedeem', async (_event, payload: { key: string; deviceId?: string }): Promise<PolarLicenseResult> => {
+  const key = String(payload?.key || '').trim()
+  if (!key) throw new Error('Missing license key')
+  const base = { key, organization_id: POLAR_ORGANIZATION_ID }
+
+  let activationId: string | null = null
+  const activation = await polarLicensePost('activate', {
+    ...base,
+    label: os.hostname() || 'PassGen Desktop',
+    meta: payload?.deviceId ? { device_id: String(payload.deviceId) } : {}
+  })
+  if (activation.status >= 200 && activation.status < 300 && activation.data?.id) {
+    activationId = String(activation.data.id)
+  } else if (activation.status === 404) {
+    return { ok: false, reason: 'not_found' }
+  } else if (activation.status !== 403) {
+    throw new Error(`Polar is unavailable (${activation.status})`)
+  }
+  // 403 here means: no activation limit on the benefit, limit reached, or key not usable. Validation tells which.
+
+  const validation = await polarLicensePost('validate', {
+    ...base,
+    benefit_id: POLAR_LICENSE_BENEFIT_ID,
+    ...(activationId ? { activation_id: activationId } : {})
+  })
+  // Only 404 means Polar rejected the key; anything else (429, 5xx...) must not revoke a paid license.
+  if (validation.status === 404) return { ok: false, reason: 'not_found' }
+  if (validation.status < 200 || validation.status >= 300) throw new Error(`Polar is unavailable (${validation.status})`)
+  if (!activationId && validation.data?.limit_activations) return { ok: false, reason: 'activation_limit' }
+  return { ok: true, activationId, expiresAt: validation.data?.expires_at ?? null }
+})
+
+// Re-check a stored key (app start). Network failures throw so the caller keeps the current state.
+ipcMain.handle('license:polarValidate', async (_event, payload: { key: string; activationId?: string | null }): Promise<PolarLicenseResult> => {
+  const key = String(payload?.key || '').trim()
+  if (!key) return { ok: false, reason: 'not_found' }
+  const validation = await polarLicensePost('validate', {
+    key,
+    organization_id: POLAR_ORGANIZATION_ID,
+    benefit_id: POLAR_LICENSE_BENEFIT_ID,
+    ...(payload?.activationId ? { activation_id: String(payload.activationId) } : {})
+  })
+  // Only 404 means Polar rejected the key; anything else (429, 5xx...) must not revoke a paid license.
+  if (validation.status === 404) return { ok: false, reason: 'not_found' }
+  if (validation.status < 200 || validation.status >= 300) throw new Error(`Polar is unavailable (${validation.status})`)
+  return { ok: true, activationId: payload?.activationId ? String(payload.activationId) : null, expiresAt: validation.data?.expires_at ?? null }
 })
 
 ipcMain.handle('license:redeem', async (_event, payload: { licenseKey: string; deviceId?: string }) => {
@@ -1999,9 +2083,7 @@ ipcMain.handle('passkey:verify', async () => {
 
 // Session token management for extension bridge
 function generateSessionToken(): string {
-  const buf = Buffer.alloc(16)
-  for (let i = 0; i < buf.length; i++) buf[i] = Math.floor(Math.random() * 256)
-  return buf.toString('hex')
+  return crypto.randomBytes(16).toString('hex')
 }
 
 ipcMain.on('vault:unlocked', () => {
@@ -2085,6 +2167,11 @@ function startBridgeServer() {
         res.writeHead(500)
         res.end('Server Error')
       }
+    })
+    // A busy port only disables the browser extension; without this handler Electron shows a crash dialog
+    bridgeServer.on('error', (err) => {
+      console.error('Bridge server failed to start:', err)
+      bridgeServer = null
     })
     bridgeServer.listen(17865, '127.0.0.1')
   } catch (e) {
