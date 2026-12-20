@@ -656,9 +656,9 @@ function resolveIconPath() {
 const HELP_DOCS_URL = 'https://github.com/mDeploys/PassGen'
 const HELP_ISSUES_URL = 'https://github.com/mDeploys/PassGen/issues'
 const HELP_RELEASES_URL = 'https://github.com/mDeploys/PassGen/releases'
-const HELP_WEBSITE_URL = 'https://mdeploy.dev'
+const HELP_WEBSITE_URL = 'https://github.com/mDeploys/PassGen'
 const HELP_TERMS_URL = 'https://github.com/mDeploys/PassGen/blob/main/LICENSE.txt'
-const HELP_PRIVACY_URL = 'https://pass-gen-pied-five.vercel.app/privacy'
+const HELP_PRIVACY_URL = 'https://mdeploys.github.io/PassGen/privacy/'
 const KEYBOARD_SHORTCUTS_DETAIL =
   'Ctrl+C - Copy password\nCtrl+L - Lock vault\nCtrl+N - New password entry\nCtrl+F - Search vault\nCtrl+Q - Quit application\nF5 - Refresh\nF11 - Toggle fullscreen'
 

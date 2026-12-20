@@ -34,7 +34,7 @@ function AppFooter() {
         </div>
       </div>
       <span className="footer-line">
-        © {year} PassGen · {t('Developer')}: <a href="https://github.com/Jalal-Nasser" target="_blank" rel="noopener noreferrer">JalalNasser</a> · {t('Deployed by')}: <a href="https://mdeploy.dev" target="_blank" rel="noopener noreferrer">mDeploy</a>
+        © {year} PassGen · {t('Developer')}: <a href="https://github.com/Jalal-Nasser" target="_blank" rel="noopener noreferrer">JalalNasser</a> · {t('Deployed by')}: <a href="https://github.com/mDeploys" target="_blank" rel="noopener noreferrer">mDeploy</a>
         {' '}· <a href="#" onClick={(e)=>{e.preventDefault(); window.dispatchEvent(new Event('open-terms'))}}>{t('Terms')}</a>
         {' '}· <span className="footer-lang">
           {t('Language')}:{' '}
